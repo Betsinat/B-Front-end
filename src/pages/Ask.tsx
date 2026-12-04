@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { LangSwitch, Page, PageHeader, TopBar } from '../components/ui';
+import { askSelam, MAX_MESSAGE_CHARS, type ChatErrorCode, type Turn } from '../chatApi';
 import { useCopy, useStore, type Bilingual } from '../store';
 import { usePageTitle } from '../usePageTitle';
+import referrals from '../../shared/referrals.json';
 
 const copy = {
   en: {
@@ -19,6 +21,8 @@ const copy = {
     disclaimer: 'This is information, not legal advice.',
     typing: 'Selam Guide is writing',
     openHelp: 'Open verified help list',
+    call: (n: string) => `Call ${n}`,
+    callLabel: (name: string, n: string) => `Call ${name} on ${n}`,
   },
   am: {
     clear: 'ውይይቱን አጽዳ',
@@ -33,10 +37,66 @@ const copy = {
     disclaimer: 'ይህ መረጃ እንጂ የህግ ምክር አይደለም።',
     typing: 'ሰላም መመሪያ እየጻፈ ነው',
     openHelp: 'የተረጋገጡ የእገዛ አገልግሎቶችን ይክፈቱ',
+    call: (n: string) => `ይደውሉ ${n}`,
+    callLabel: (name: string, n: string) => `${name} ላይ በ${n} ይደውሉ`,
   },
 };
 
-type Msg = { id: number; role: 'bot' | 'user'; text: Bilingual; helpLink?: boolean };
+/** Shown when the guide can't answer. Always kind, never technical, and always points to human help. */
+const ERRORS: Record<ChatErrorCode, Bilingual> = {
+  rate_limited: {
+    en: "You've asked a lot of questions in a short time. Please wait a minute and try again. The help list is always available.",
+    am: 'በአጭር ጊዜ ብዙ ጥያቄዎችን ጠይቀዋል። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ። የእገዛ ዝርዝሩ ሁልጊዜ ይገኛል።',
+  },
+  busy: {
+    en: 'Many people are asking right now. Please try again in a moment. If you need someone now, the help list is below.',
+    am: 'አሁን ብዙ ሰዎች እየጠየቁ ነው። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ። አሁን ሰው ማነጋገር ከፈለጉ የእገዛ ዝርዝሩ ከታች አለ።',
+  },
+  unavailable: {
+    en: "The guide can't answer right now. Please try again later. You can still reach confidential, free help from the list below.",
+    am: 'መመሪያው አሁን መመለስ አልቻለም። እባክዎ ቆይተው ይሞክሩ። ከታች ካለው ዝርዝር ሚስጥራዊና ነፃ እገዛ ማግኘት ይችላሉ።',
+  },
+  disabled: {
+    en: 'The guide is paused for now. You can still reach confidential, free help from the list below.',
+    am: 'መመሪያው ለጊዜው ቆሟል። ከታች ካለው ዝርዝር ሚስጥራዊና ነፃ እገዛ ማግኘት ይችላሉ።',
+  },
+  offline: {
+    en: "We couldn't connect. Please check your internet and try again. Phone help lines work without internet.",
+    am: 'መገናኘት አልተቻለም። እባክዎ ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ። የስልክ የእገዛ መስመሮች ያለ ኢንተርኔት ይሰራሉ።',
+  },
+  timeout: {
+    en: 'This is taking too long. Please try again. Phone help lines are always an option.',
+    am: 'ይህ በጣም ዘገየ። እባክዎ እንደገና ይሞክሩ። የስልክ የእገዛ መስመሮች ሁልጊዜ አማራጭ ናቸው።',
+  },
+  too_large: {
+    en: 'That question is too long. Please shorten it and try again.',
+    am: 'ጥያቄው በጣም ረጅም ነው። እባክዎ አሳጥረው እንደገና ይሞክሩ።',
+  },
+  bad_request: {
+    en: "Sorry, I couldn't read that question. Please try writing it another way.",
+    am: 'ይቅርታ፣ ጥያቄውን ማንበብ አልቻልኩም። እባክዎ በሌላ መንገድ ይጻፉት።',
+  },
+  internal: {
+    en: 'Something went wrong. Please try again. Confidential help is always available in the help list.',
+    am: 'ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ። ሚስጥራዊ እገዛ በእገዛ ዝርዝሩ ውስጥ ሁልጊዜ ይገኛል።',
+  },
+};
+
+type Service = { id: string; name: Bilingual; tag?: Bilingual; phone: string; categories: string[] };
+const SERVICES = new Map((referrals.services as Service[]).map((s) => [s.id, s]));
+
+type Msg = {
+  id: number;
+  role: 'bot' | 'user';
+  text: Bilingual;
+  helpLink?: boolean;
+  /** crisis = safety message from the server; notice = we couldn't get an answer (not sent as history). */
+  tone?: 'crisis' | 'notice';
+  referralIds?: string[];
+};
+
+/** Same text in both languages: live replies come back in one language only. */
+const both = (t: string): Bilingual => ({ en: t, am: t });
 
 const WELCOME: Bilingual = {
   en: 'Selam. You can ask anything here privately—about relationships, your rights, or how to support a friend.',
@@ -68,18 +128,7 @@ const STARTERS: { q: Bilingual; a: Bilingual; helpLink?: boolean }[] = [
   },
 ];
 
-const SEED: Msg[] = [
-  { id: 1, role: 'bot', text: WELCOME },
-  { id: 2, role: 'user', text: { en: 'Is emotional control considered a form of harm?', am: 'ስሜታዊ ቁጥጥር እንደ ጉዳት ይቆጠራል?' } },
-  {
-    id: 3,
-    role: 'bot',
-    text: {
-      en: 'Yes. Harm is not only physical. Constant insults, threats, or stopping someone from seeing family or using their own phone can all be unhealthy control.',
-      am: 'አዎ። ጉዳት አካላዊ ብቻ አይደለም። ተደጋጋሚ ስድብ፣ ማስፈራሪያ ወይም ከቤተሰብ እንዳይገናኙ መከልከል ጤናማ ያልሆነ ቁጥጥር ነው።',
-    },
-  },
-];
+const SEED: Msg[] = [{ id: 1, role: 'bot', text: WELCOME }];
 
 export function Ask() {
   const c = useCopy(copy);
@@ -90,9 +139,16 @@ export function Ask() {
   const nextId = useRef(10);
   const endRef = useRef<HTMLDivElement>(null);
   const timer = useRef<number>();
+  const inflight = useRef<AbortController | null>(null);
   usePageTitle(c.title);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      inflight.current?.abort();
+    },
+    [],
+  );
   useEffect(() => {
     if (messages.length > SEED.length || typing) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, typing]);
@@ -107,17 +163,45 @@ export function Ask() {
     }, 900);
   };
 
-  const send = (e: React.FormEvent) => {
+  /** Earlier turns for context. Notices (errors) and the welcome line are not part of the conversation. */
+  const historyFrom = (list: Msg[]): Turn[] =>
+    list
+      .filter((m) => m.id !== SEED[0].id && m.tone !== 'notice')
+      .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', text: m.text[state.lang] }));
+
+  const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const val = draft.trim();
-    if (!val || typing) return;
+    if (!val || typing || val.length > MAX_MESSAGE_CHARS) return;
+    const history = historyFrom(messages);
     setDraft('');
-    // Free-text questions are pointed to confidential, human support.
-    ask({ en: val, am: val }, STARTERS[2]);
+    setMessages((m) => [...m, { id: nextId.current++, role: 'user', text: both(val) }]);
+    setTyping(true);
+
+    const ctrl = new AbortController();
+    inflight.current = ctrl;
+    const res = await askSelam({ message: val, lang: state.lang, history, signal: ctrl.signal });
+    if (ctrl.signal.aborted) return; // chat was cleared or page left
+    inflight.current = null;
+
+    const reply: Msg = res.ok
+      ? {
+          id: nextId.current++,
+          role: 'bot',
+          text: both(res.reply),
+          tone: res.kind === 'crisis' ? 'crisis' : undefined,
+          referralIds: res.showReferrals ? res.referralIds.filter((id) => SERVICES.has(id)).slice(0, 3) : [],
+          helpLink: res.showReferrals || res.kind !== 'answer',
+        }
+      : { id: nextId.current++, role: 'bot', text: ERRORS[res.error], tone: 'notice', helpLink: true };
+    setMessages((m) => [...m, reply]);
+    setTyping(false);
   };
 
   const clear = () => {
     window.clearTimeout(timer.current);
+    inflight.current?.abort();
+    inflight.current = null;
     setTyping(false);
     setMessages([{ id: nextId.current++, role: 'bot', text: WELCOME }]);
   };
@@ -144,9 +228,41 @@ export function Ask() {
           <div className="flex flex-col gap-md" role="log" aria-live="polite" aria-relevant="additions">
             {messages.map((m) =>
               m.role === 'bot' ? (
-                <div key={m.id} className="animate-surface-enter flex max-w-[90%] flex-col gap-xs self-start rounded-lg rounded-tl-sm border border-outline-variant bg-surface-container-lowest p-lg md:max-w-[80%]">
-                  <span className="text-label-md text-primary">{c.bot}</span>
-                  <p className="text-pretty text-body-lg text-on-surface">{m.text[state.lang]}</p>
+                <div
+                  key={m.id}
+                  className={`animate-surface-enter flex max-w-[90%] flex-col gap-xs self-start rounded-lg rounded-tl-sm border p-lg md:max-w-[80%] ${
+                    m.tone === 'crisis'
+                      ? 'border-tertiary bg-tertiary-container'
+                      : m.tone === 'notice'
+                        ? 'border-outline-variant bg-surface-container'
+                        : 'border-outline-variant bg-surface-container-lowest'
+                  }`}
+                >
+                  <span className={`text-label-md ${m.tone === 'crisis' ? 'text-on-tertiary-container' : 'text-primary'}`}>{c.bot}</span>
+                  <p className={`text-pretty text-body-lg ${m.tone === 'crisis' ? 'text-on-tertiary-container' : 'text-on-surface'}`}>{m.text[state.lang]}</p>
+                  {!!m.referralIds?.length && (
+                    <ul className="mt-xs flex flex-col gap-xs">
+                      {m.referralIds.map((id) => {
+                        const s = SERVICES.get(id)!;
+                        return (
+                          <li key={id} className="flex flex-wrap items-center justify-between gap-sm rounded-md border border-outline-variant bg-surface-container-lowest px-md py-sm">
+                            <span className="flex min-w-0 flex-col">
+                              <span className="text-label-lg text-on-surface">{s.name[state.lang]}</span>
+                              {s.tag && <span className="text-body-sm text-on-surface-variant">{s.tag[state.lang]}</span>}
+                            </span>
+                            <a
+                              href={`tel:${s.phone}`}
+                              aria-label={c.callLabel(s.name[state.lang], s.phone)}
+                              className="pressable inline-flex min-h-[44px] shrink-0 items-center gap-xs whitespace-nowrap rounded-md bg-primary px-md text-label-lg text-on-primary hover:bg-on-primary-container"
+                            >
+                              <Icon name="call" size={18} filled />
+                              <span className="tabular-nums">{c.call(s.phone)}</span>
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                   {m.helpLink && (
                     <Link to="/get-help" className="pressable mt-xs inline-flex min-h-[44px] items-center gap-xs self-start rounded-md bg-primary px-lg text-label-lg text-on-primary hover:bg-on-primary-container">
                       <Icon name="support_agent" size={20} />
@@ -205,6 +321,7 @@ export function Ask() {
               placeholder={c.placeholder}
               autoComplete="off"
               enterKeyHint="send"
+              maxLength={MAX_MESSAGE_CHARS}
               className="min-h-[48px] min-w-0 flex-1 rounded-md border border-outline-variant bg-surface-container-lowest px-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
             <button

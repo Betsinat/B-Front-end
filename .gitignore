@@ -5,3 +5,4 @@ dist
 .env*
 nav-bar-example.jpg
 toberemoved.jpg
+!.env.example
