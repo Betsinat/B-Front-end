@@ -1,0 +1,155 @@
+@import '@fontsource/noto-sans-ethiopic/400.css';
+@import '@fontsource/noto-sans-ethiopic/600.css';
+@import '@fontsource/noto-sans-ethiopic/700.css';
+@import '@fontsource/noto-sans-mono/500.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Selam tokens: high contrast ("sunlight") is the default, matching the mockups. */
+:root {
+  --c-primary: 16 67 55;
+  --c-on-primary: 255 255 255;
+  --c-primary-container: 216 237 229;
+  --c-on-primary-container: 11 51 41;
+  --c-secondary: 131 83 49;
+  --c-on-secondary: 255 255 255;
+  --c-secondary-container: 247 225 211;
+  --c-on-secondary-container: 77 38 8;
+  --c-tertiary: 97 64 0;
+  --c-on-tertiary: 255 255 255;
+  --c-tertiary-container: 251 232 194;
+  --c-on-tertiary-container: 67 44 0;
+  --c-background: 250 247 242;
+  --c-on-background: 25 28 27;
+  --c-surface: 250 247 242;
+  --c-surface-dim: 227 221 210;
+  --c-surface-bright: 255 255 255;
+  --c-surface-container-lowest: 255 255 255;
+  --c-surface-container-low: 243 239 231;
+  --c-surface-container: 237 231 220;
+  --c-surface-container-high: 229 223 211;
+  --c-surface-container-highest: 221 214 200;
+  --c-on-surface: 25 28 27;
+  --c-surface-variant: 226 230 226;
+  --c-on-surface-variant: 61 70 66;
+  --c-outline: 107 116 112;
+  --c-outline-variant: 199 194 182;
+  --c-inverse-surface: 46 49 48;
+  --c-inverse-on-surface: 243 239 231;
+  --c-inverse-primary: 159 209 192;
+  --bottom-nav-h: 0px;
+  --bottom-nav-space: 0px;
+  --header-h: 64px;
+  color-scheme: light;
+}
+
+/* "High contrast (Sunlight)" switched off: softer secondary ink and rules for indoor reading. */
+:root[data-contrast='soft'] {
+  --c-on-surface-variant: 74 82 78;
+  --c-outline-variant: 214 209 198;
+  --c-outline: 125 133 129;
+}
+
+/* Text size preference scales all rem-based type. */
+:root[data-text='large'] { font-size: 112.5%; }
+
+@media (max-width: 767.98px) {
+  /* Floating nav: 64px pill + 12px gap below it. */
+  :root { --bottom-nav-h: 76px; --bottom-nav-space: 96px; --header-h: 0px; }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: rgb(var(--c-outline-variant)) transparent;
+  }
+  body {
+    @apply bg-surface-container font-sans text-on-surface antialiased;
+    min-height: 100dvh;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: rgb(var(--c-tertiary-container)); color: rgb(var(--c-on-tertiary-container)); }
+  input, textarea, select { caret-color: rgb(var(--c-primary)); }
+  :focus-visible {
+    outline: 3px solid rgb(var(--c-primary));
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+  a { text-underline-offset: 3px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--c-outline-variant)); border-radius: 9999px; border: 3px solid rgb(var(--c-surface)); }
+  ::-webkit-scrollbar-track { background: transparent; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  /* Woven tibeb band — the system's signature border. */
+  .tibeb-strip {
+    height: 6px;
+    background-image: repeating-linear-gradient(
+      135deg,
+      #104337 0px, #104337 8px,
+      #D9A143 8px, #D9A143 12px,
+      #FAF7F2 12px, #FAF7F2 16px,
+      #835331 16px, #835331 20px,
+      #FAF7F2 20px, #FAF7F2 24px
+    );
+  }
+  .tibeb-strip-v {
+    width: 6px;
+    background-image: repeating-linear-gradient(
+      45deg,
+      #104337 0px, #104337 8px,
+      #D9A143 8px, #D9A143 12px,
+      #FAF7F2 12px, #FAF7F2 16px,
+      #835331 16px, #835331 20px,
+      #FAF7F2 20px, #FAF7F2 24px
+    );
+  }
+
+  .pressable { transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out; }
+  .pressable:active { transform: scale(0.98); }
+}
+
+/* Motion: calm, transform/opacity only. */
+@keyframes surface-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes dot-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+.animate-surface-enter { animation: surface-enter 250ms cubic-bezier(0.2, 0, 0, 1) both; }
+.animate-fade-in { animation: fade-in 200ms ease-out both; }
+.animate-sheet-up { animation: sheet-up 300ms cubic-bezier(0.2, 0, 0, 1) both; }
+.typing-dot { animation: dot-breathe 1.2s ease-in-out infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Myth vs Fact flip card */
+.flip-card {
+  display: grid;
+  transform-style: preserve-3d;
+  transform: perspective(1400px) rotateY(0deg);
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flip-card.is-flipped { transform: perspective(1400px) rotateY(180deg); }
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-face-back { transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

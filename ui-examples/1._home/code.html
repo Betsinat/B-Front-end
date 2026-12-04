@@ -1,0 +1,348 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selam — Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'tibeb-gold': '#D9A143',
+        'tibeb-clay': '#A06B47',
+        'tibeb-sage': '#508072',
+        'light-primary': '#104337',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8EDE5',
+        'light-on-primary-container': '#0B3329',
+        'light-secondary': '#835331',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F7E1D3',
+        'light-on-secondary-container': '#4D2608',
+        'light-tertiary': '#614000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FBE8C2',
+        'light-on-tertiary-container': '#432C00',
+        'light-background': '#FAF7F2',
+        'light-on-background': '#191C1B',
+        'light-surface': '#FAF7F2',
+        'light-surface-dim': '#E3DDD2',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3EFE7',
+        'light-surface-container': '#EDE7DC',
+        'light-surface-container-high': '#E5DFD3',
+        'light-surface-container-highest': '#DDD6C8',
+        'light-on-surface': '#191C1B',
+        'light-surface-variant': '#E2E6E2',
+        'light-on-surface-variant': '#3D4642',
+        'light-outline': '#6B7470',
+        'light-outline-variant': '#C7C2B6',
+        'light-inverse-surface': '#2E3130',
+        'light-inverse-on-surface': '#F3EFE7',
+        'light-inverse-primary': '#9FD1C0',
+        'dark-primary': '#9FD1C0',
+        'dark-on-primary': '#00382C',
+        'dark-primary-container': '#2B5B4E',
+        'dark-on-primary-container': '#D8EDE5',
+        'dark-secondary': '#F9B98F',
+        'dark-on-secondary': '#4D2608',
+        'dark-secondary-container': '#683C1C',
+        'dark-on-secondary-container': '#FFDCC7',
+        'dark-tertiary': '#F8BC5B',
+        'dark-on-tertiary': '#432C00',
+        'dark-tertiary-container': '#704B00',
+        'dark-on-tertiary-container': '#FFEEDB',
+        'dark-background': '#141716',
+        'dark-on-background': '#EDE7DC',
+        'dark-surface': '#141716',
+        'dark-surface-dim': '#101211',
+        'dark-surface-bright': '#343836',
+        'dark-surface-container-lowest': '#0E100F',
+        'dark-surface-container-low': '#1B1E1D',
+        'dark-surface-container': '#222624',
+        'dark-surface-container-high': '#2C302E',
+        'dark-surface-container-highest': '#363B39',
+        'dark-on-surface': '#EDE7DC',
+        'dark-surface-variant': '#3D4642',
+        'dark-on-surface-variant': '#C7C2B6',
+        'dark-outline': '#8A938E',
+        'dark-outline-variant': '#454A47',
+        'dark-inverse-surface': '#EDE7DC',
+        'dark-inverse-on-surface': '#2E3130',
+        'dark-inverse-primary': '#104337',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans Ethiopic"', 'sans-serif'],
+        'title': ['"Noto Sans Ethiopic"', 'sans-serif'],
+        'body': ['"Noto Sans Ethiopic"', 'sans-serif'],
+        'label': ['"Noto Sans Ethiopic"', 'sans-serif'],
+        'mono': ['"Noto Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '38px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '32px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-flip': '450ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-flip': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-flip': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;family=Noto+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .tibeb-strip {
+      height: 6px;
+      background-image: repeating-linear-gradient(
+        135deg,
+        #104337 0px, #104337 8px,
+        #D9A143 8px, #D9A143 12px,
+        #FAF7F2 12px, #FAF7F2 16px,
+        #835331 16px, #835331 20px,
+        #FAF7F2 20px, #FAF7F2 24px
+      );
+    }
+  </style>
+</head>
+<body class="min-h-[884px] bg-light-surface-container text-light-on-surface font-body flex justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="w-full max-w-[480px] min-h-[884px] bg-light-surface flex flex-col border-x border-light-outline-variant relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Subtle Tibeb Geometric Border -->
+    <div class="tibeb-strip w-full shrink-0" aria-hidden="true"></div>
+
+    <!-- Top Progress & Language Strip -->
+    <div class="bg-light-surface-container-low border-b border-light-outline-variant px-lg py-sm flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-xs">
+        <span class="material-symbols-outlined text-light-primary text-[18px]" aria-hidden="true">eco</span>
+        <span data-i18n="progressText" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">2 of 8 topics</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">· 25%</span>
+      </div>
+      <div class="flex items-center gap-xs">
+        <button type="button" onclick="setLang(&#39;en&#39;)" class="lang-btn-en min-h-[36px] px-md rounded-full bg-light-primary text-light-on-primary font-label text-label-md">EN</button>
+        <button type="button" onclick="setLang(&#39;am&#39;)" class="lang-btn-am min-h-[36px] px-md rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md">አማ</button>
+        <a href="../settings/Settings.html" aria-label="Settings and progress" class="w-[36px] h-[36px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="px-lg pt-lg pb-md flex items-center justify-between gap-md">
+      <div class="flex flex-col gap-xs">
+        <span data-i18n="eyebrow" data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">ሰላም · Calm space</span>
+        <h1 data-i18n="greeting" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+          Selam, welcome back
+        </h1>
+        <p data-i18n="subtitle" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+          Take your time. Everything here is private and at your own pace.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-lg pb-2xl flex flex-col gap-lg">
+      <!-- Card 1: Continue learning -->
+      <a href="../lesson-reader/LessonReader.html" data-component-id="card-featured" data-component-type="card" data-component-variant="filled" class="bg-light-primary-container border border-light-outline-variant rounded-lg p-lg flex items-center justify-between gap-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high">
+        <div class="flex flex-col gap-xs">
+          <span data-i18n="continueLbl" data-design-text-token="label-md" class="font-label text-label-md text-light-on-primary-container">Continue learning</span>
+          <h2 data-i18n="continueTitle" data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary-container">Healthy relationships</h2>
+          <p data-i18n="continueMeta" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">3 min left · Audio ready</p>
+        </div>
+        <span class="w-[44px] h-[44px] shrink-0 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_arrow</span>
+        </span>
+      </a>
+
+      <!-- Card 2: Today's lesson (with coffee ceremony illustration) -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden flex flex-col">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcxP_sHqxetqZnNW-AxOpPRJ0EV53GDCawoSWuGfdn0uujCjTU7wKDcm-Ml5oIvIgV0g-aWEuonEWr9p6F2T6CjQRh9QxtyLGcgPXah5SxeAPPdnOcVmxfjHLJ-dZjCR2zJCzPAuxkCKPIuGLBhNF7VDzmylXc9sd-ej84P2TLwiRoxNR1D_y9nbBT4SQOGtlaAQ1Sr1PrtGXSveRsP6HtbALFCxvkbjQFZ5PN8hDQ73geZRMHz4n5ctU" alt="Abstract Ethiopian coffee ceremony with jebena and sini cups" class="w-full h-40 object-cover border-b border-light-outline-variant">
+        <div class="p-lg flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-i18n="todayBadge" data-design-text-token="label-md" class="font-label text-label-md text-light-tertiary bg-light-tertiary-container px-sm py-xs rounded-full">Today&#39;s lesson</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4 min</span>
+          </div>
+          <h2 data-i18n="todayTitle" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Listening with dignity at home</h2>
+          <p data-i18n="todayBody" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            How open conversation, shared decisions, and kindness build safety for everyone in the household.
+          </p>
+          <div class="pt-xs">
+            <a href="../lesson-reader/LessonReader.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-on-primary-container">
+              <span data-i18n="readListen" data-design-text-token="label-lg">Read or listen</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3: Check in with yourself -->
+      <a href="../check-in/CheckIn.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-lg flex items-center gap-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+        <span class="w-[44px] h-[44px] shrink-0 rounded-md bg-light-primary-container text-light-on-primary-container inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">self_improvement</span>
+        </span>
+        <div class="flex-1 flex flex-col gap-xs">
+          <h2 data-i18n="checkinTitle" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Check in with yourself</h2>
+          <p data-i18n="checkinDesc" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Private reflection on how your relationships feel</p>
+        </div>
+        <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+      </a>
+
+      <!-- Card 4 & Card 5: What would you do? & Help a friend -->
+      <div class="grid grid-cols-1 gap-md">
+        <a href="../scenarios/Scenarios.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-lg flex items-center gap-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+          <span class="w-[44px] h-[44px] shrink-0 rounded-md bg-light-secondary-container text-light-on-secondary-container inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">forum</span>
+          </span>
+          <div class="flex-1 flex flex-col gap-xs">
+            <h2 data-i18n="scenarioTitle" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">What would you do?</h2>
+            <p data-i18n="scenarioDesc" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Practice real-life stories with zero judgment</p>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../help-a-friend/HelpAFriend.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-lg flex items-center gap-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+          <span class="w-[44px] h-[44px] shrink-0 rounded-md bg-light-tertiary-container text-light-on-tertiary-container inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">diversity_3</span>
+          </span>
+          <div class="flex-1 flex flex-col gap-xs">
+            <h2 data-i18n="friendTitle" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Help a friend</h2>
+            <p data-i18n="friendDesc" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">How to listen safely and share trusted support</p>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Main navigation" class="sticky bottom-0 z-20 bg-light-surface-container-lowest border-t border-light-outline-variant px-sm py-xs">
+      <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="grid grid-cols-4 gap-xs">
+        <li>
+          <a href="../home/Home.html" aria-current="page" class="min-h-[56px] flex flex-col items-center justify-center gap-xs rounded-md bg-light-primary-container text-light-on-primary-container">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span data-i18n="navHome" data-design-text-token="label-md" class="font-label text-label-md">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="../learn/Learn.html" class="min-h-[56px] flex flex-col items-center justify-center gap-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu_book</span>
+            <span data-i18n="navLearn" data-design-text-token="label-md" class="font-label text-label-md">Learn</span>
+          </a>
+        </li>
+        <li>
+          <a href="../ask/Ask.html" class="min-h-[56px] flex flex-col items-center justify-center gap-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">forum</span>
+            <span data-i18n="navAsk" data-design-text-token="label-md" class="font-label text-label-md">Ask</span>
+          </a>
+        </li>
+        <li>
+          <a href="../get-help/GetHelp.html" class="min-h-[56px] flex flex-col items-center justify-center gap-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">support_agent</span>
+            <span data-i18n="navHelp" data-design-text-token="label-md" class="font-label text-label-md">Get Help</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    var dict = {
+      en: {
+        progressText: "2 of 8 topics",
+        eyebrow: "ሰላም · Calm space",
+        greeting: "Selam, welcome back",
+        subtitle: "Take your time. Everything here is private and at your own pace.",
+        continueLbl: "Continue learning",
+        continueTitle: "Healthy relationships",
+        continueMeta: "3 min left · Audio ready",
+        todayBadge: "Today's lesson",
+        todayTitle: "Listening with dignity at home",
+        todayBody: "How open conversation, shared decisions, and kindness build safety for everyone in the household.",
+        readListen: "Read or listen",
+        checkinTitle: "Check in with yourself",
+        checkinDesc: "Private reflection on how your relationships feel",
+        scenarioTitle: "What would you do?",
+        scenarioDesc: "Practice real-life stories with zero judgment",
+        friendTitle: "Help a friend",
+        friendDesc: "How to listen safely and share trusted support",
+        navHome: "Home", navLearn: "Learn", navAsk: "Ask", navHelp: "Get Help"
+      },
+      am: {
+        progressText: "2 ከ 8 ርዕሶች",
+        eyebrow: "ሰላም · የተረጋጋ ቦታ",
+        greeting: "ሰላም፣ እንኳን በደህና ተመለሱ",
+        subtitle: "ጊዜዎን ይውሰዱ። እዚህ ያለው ሁሉ በሚስጥር እና በራስዎ ፍጥነት ነው።",
+        continueLbl: "ትምህርትዎን ይቀጥሉ",
+        continueTitle: "ጤናማ ግንኙነቶች",
+        continueMeta: "3 ደቂቃ ቀርቷል · ድምጽ ዝግጁ ነው",
+        todayBadge: "የዛሬው ትምህርት",
+        todayTitle: "ቤት ውስጥ በክብር ማዳመጥ",
+        todayBody: "ግልጽ ውይይት፣ የጋራ ውሳኔ እና ደግነት በቤተሰብ ውስጥ ደህንነትን እንዴት እንደሚገነቡ።",
+        readListen: "ያንብቡ ወይም ያዳምጡ",
+        checkinTitle: "ራስዎን ይፈትሹ",
+        checkinDesc: "ግንኙነትዎ እንዴት እንደሚሰማ በሚስጥር ያስቡ",
+        scenarioTitle: "እርስዎ ቢሆኑ ምን ያደርጋሉ?",
+        scenarioDesc: "ያለ ፍርድ እውነተኛ ታሪኮችን ይለማመዱ",
+        friendTitle: "ጓደኛን ይርዱ",
+        friendDesc: "በደህንነት እንዴት ማዳመጥ እና እገዛ ማካፈል እንደሚቻል",
+        navHome: "መነሻ", navLearn: "ተማር", navAsk: "ጠይቅ", navHelp: "እገዛ"
+      }
+    };
+    function setLang(lang) {
+      try { localStorage.setItem('selam_lang', lang); } catch(e) {}
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
+        if (dict[lang][key]) el.textContent = dict[lang][key];
+      });
+      document.querySelector('.lang-btn-en').className = lang === 'en'
+        ? 'lang-btn-en min-h-[36px] px-md rounded-full bg-light-primary text-light-on-primary font-label text-label-md'
+        : 'lang-btn-en min-h-[36px] px-md rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md';
+      document.querySelector('.lang-btn-am').className = lang === 'am'
+        ? 'lang-btn-am min-h-[36px] px-md rounded-full bg-light-primary text-light-on-primary font-label text-label-md'
+        : 'lang-btn-am min-h-[36px] px-md rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md';
+    }
+    try { if (localStorage.getItem('selam_lang') === 'am') setLang('am'); } catch(e) {}
+  </script>
+
+
+</body></html>
