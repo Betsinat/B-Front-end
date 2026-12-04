@@ -1,0 +1,38 @@
+# Render Blueprint: New → Blueprint → pick this repo. Free plan, no cost.
+# CHECK against Render's current Blueprint docs before first use.
+services:
+  - type: web
+    name: selam-api
+    runtime: node
+    plan: free
+    # Repo root (not server/) so shared/referrals.json is available at runtime.
+    buildCommand: npm ci --prefix server --omit=dev
+    startCommand: node server/src/server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - server/**
+        - shared/**
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Set these in the Render dashboard (sync: false = never stored in the repo).
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        sync: false
+      - key: GROQ_LANGS
+        value: en,am
+      - key: LLM_ORDER
+        value: gemini,groq
+      - key: CHAT_ENABLED
+        value: "true"

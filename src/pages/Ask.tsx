@@ -61,8 +61,8 @@ const STARTERS: { q: Bilingual; a: Bilingual; helpLink?: boolean }[] = [
   {
     q: { en: 'Where can I speak to someone confidentially?', am: 'በሚስጥር ከማን ጋር መነጋገር እችላለሁ?' },
     a: {
-      en: 'You can reach verified confidential services like EWLA or Setaweet in the Get Help tab. Nothing is reported without your choice.',
-      am: 'በእገዛ ማግኛ ገጽ ላይ እንደ ኢውላ (EWLA) እና ሴታዊት ያሉ ሚስጥራዊ አገልግሎቶችን ማግኘት ይችላሉ።',
+      en: 'You can reach confidential services like EWLA (free legal advice) or Marie Stopes Ethiopia (health and survivor support) in the Get Help tab. Nothing is reported without your choice.',
+      am: 'በእገዛ ማግኛ ገጽ ላይ እንደ ኢውላ (ነፃ የህግ ምክር) እና ማሪ ስቶፕስ ኢትዮጵያ (የጤናና የድጋፍ አገልግሎት) ያሉ ሚስጥራዊ አገልግሎቶችን ማግኘት ይችላሉ።',
     },
     helpLink: true,
   },

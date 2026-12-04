@@ -1,0 +1,187 @@
+{
+  "version": 2,
+  "_note": "The ONE list of support services, used by the app (Get Help, referral cards) and the server (AI referral IDs, crisis texts). 'source_checked_on' = numbers matched against public sources by desk research. 'verified' = a team member CALLED the number and confirmed it works and offers what is described. Mark verified with: cd server && npm run verify -- referral <id> --by \"Name\". Production only uses verified entries.",
+  "verified_on": null,
+  "services": [
+    {
+      "id": "ewla",
+      "name": {
+        "en": "EWLA (Ethiopian Women Lawyers Association)",
+        "am": "ኢውላ (የኢትዮጵያ የህግ ባለሙያ ሴቶች ማህበር)"
+      },
+      "desc": {
+        "en": "Free, confidential legal advice and support for survivors of sexual and gender-based violence. Toll-free, in Amharic, Afan Oromo and Tigrigna.",
+        "am": "ለጾታዊና ጾታን መሰረት ያደረገ ጥቃት ለደረሰባቸው ነፃና ሚስጥራዊ የህግ ምክርና ድጋፍ። ከክፍያ ነፃ፣ በአማርኛ፣ በአፋን ኦሮሞ እና በትግርኛ።"
+      },
+      "tag": {
+        "en": "Free legal aid & counseling",
+        "am": "ነፃ የህግ እገዛና ምክር"
+      },
+      "phone": "7711",
+      "regions": [
+        "addis",
+        "oromia",
+        "amhara"
+      ],
+      "categories": [
+        "gbv",
+        "legal"
+      ],
+      "languages": [
+        "am",
+        "om",
+        "ti"
+      ],
+      "cost": "free",
+      "default": true,
+      "source_checked_on": "2026-12-04",
+      "sources": [
+        "https://x.com/EUinEthiopia/status/2125545049291415595 (EU Delegation to Ethiopia, 2026-11-25: '7711 (EWLA) for free legal advice in Amharic, Afan Oromo and Tigrigna', toll-free)",
+        "https://ewla-et.org/wp-content/uploads/2024/08/English-booklet-final-.pdf (EWLA booklet, 2024: hotline 7711 in Amharic, Afan Oromo, Tigrigna)",
+        "https://ethiopia.unfpa.org/en/news/unfpa-supported-hotline-sexual-and-gender-based-violence-launched (UNFPA: national toll-free hotline 7711)"
+      ],
+      "verified": false,
+      "verified_by": null
+    },
+    {
+      "id": "marie_stopes",
+      "name": {
+        "en": "Marie Stopes Ethiopia (MSI) support line",
+        "am": "ማሪ ስቶፕስ ኢትዮጵያ የድጋፍ መስመር"
+      },
+      "desc": {
+        "en": "Confidential health and survivor support, including after sexual violence. Toll-free.",
+        "am": "ሚስጥራዊ የጤናና የድጋፍ አገልግሎት፣ ጾታዊ ጥቃት ከደረሰ በኋላም ጭምር። ከክፍያ ነፃ።"
+      },
+      "tag": {
+        "en": "Health & survivor support",
+        "am": "የጤናና የድጋፍ አገልግሎት"
+      },
+      "phone": "8044",
+      "regions": [
+        "addis",
+        "oromia",
+        "amhara"
+      ],
+      "categories": [
+        "gbv",
+        "health"
+      ],
+      "cost": "free",
+      "default": true,
+      "source_checked_on": "2026-12-04",
+      "sources": [
+        "https://x.com/EUinEthiopia/status/2125545049291415595 (EU Delegation to Ethiopia, 2026-11-25: '8044 (Marie Stopes Ethiopia) for confidential health and survivor support', toll-free)",
+        "https://mariestopes.org.et/services/pregnancy-crisis-management-management-of-untended-pregnancy/pregnancy-crisis-counselling-what-to-expect/ (MSI Ethiopia: 'call our aftercare line any time on 8044')"
+      ],
+      "verified": false,
+      "verified_by": null,
+      "note": "Replaces Setaweet's Alegnta 6388 hotline, which closed in 2025 (setaweet.com/projects/alegnta: 'Operating from 2019 to 2025'). Confirm by phone that 8044 also supports GBV survivors, not only health aftercare, and its hours."
+    },
+    {
+      "id": "police",
+      "name": {
+        "en": "Police (Women & Children Units)",
+        "am": "ፖሊስ (የሴቶችና ህጻናት ክፍል)"
+      },
+      "desc": {
+        "en": "Emergency police line. Police Women and Children Units are connected with hospital One-Stop Centers.",
+        "am": "የአስቸኳይ ጊዜ የፖሊስ መስመር። የፖሊስ የሴቶችና ህጻናት ክፍሎች ከሆስፒታል የአንድ ማዕከል አገልግሎት ጋር የተገናኙ ናቸው።"
+      },
+      "tag": {
+        "en": "Emergency",
+        "am": "አስቸኳይ"
+      },
+      "phone": "991",
+      "regions": [
+        "addis",
+        "oromia",
+        "amhara"
+      ],
+      "categories": [
+        "emergency",
+        "gbv",
+        "child"
+      ],
+      "cost": "free",
+      "default": false,
+      "source_checked_on": "2026-12-04",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers (Ethiopia: Police 991, citing ITU)",
+        "https://et.diplomatie.gouv.fr/en/en/node/7 (French Embassy in Ethiopia: emergency services 991, 907, 939)"
+      ],
+      "verified": false,
+      "verified_by": null,
+      "note": "Some sources also mention 911. Confirm which works on Ethio Telecom and Safaricom, inside and outside Addis Ababa.",
+      "verified_on": null
+    },
+    {
+      "id": "ambulance",
+      "name": {
+        "en": "Ambulance",
+        "am": "አምቡላንስ"
+      },
+      "desc": {
+        "en": "Emergency medical help.",
+        "am": "የአስቸኳይ ጊዜ የህክምና እርዳታ።"
+      },
+      "tag": {
+        "en": "Emergency",
+        "am": "አስቸኳይ"
+      },
+      "phone": "907",
+      "regions": [
+        "addis",
+        "oromia",
+        "amhara"
+      ],
+      "categories": [
+        "emergency",
+        "health"
+      ],
+      "cost": "free",
+      "default": false,
+      "source_checked_on": "2026-12-04",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers (Ethiopia: Ambulance 907, citing ITU)",
+        "https://et.diplomatie.gouv.fr/en/en/node/7 (French Embassy in Ethiopia: 907)"
+      ],
+      "verified": false,
+      "verified_by": null,
+      "note": "Confirm coverage outside Addis Ababa."
+    },
+    {
+      "id": "child_helpline",
+      "name": {
+        "en": "ECFA Child Helpline",
+        "am": "የኢሲኤፍኤ የህጻናት የእገዛ መስመር"
+      },
+      "desc": {
+        "en": "Help line for children and for adults worried about a child's safety.",
+        "am": "ለህጻናትና ስለ ልጅ ደህንነት ለሚጨነቁ አዋቂዎች የእገዛ መስመር።"
+      },
+      "tag": {
+        "en": "Child protection",
+        "am": "የህጻናት ጥበቃ"
+      },
+      "phone": "919",
+      "regions": [
+        "addis",
+        "oromia",
+        "amhara"
+      ],
+      "categories": [
+        "child"
+      ],
+      "cost": "free",
+      "default": false,
+      "source_checked_on": "2026-12-04",
+      "sources": [
+        "https://childhelplineinternational.org/members/helplines/ (Child Helpline International members: Ethiopia, ECFA Child Helpline, 919)"
+      ],
+      "verified": false,
+      "verified_by": null,
+      "note": "Confirm the line is active, its hours, and whether it is toll-free."
+    }
+  ]
+}

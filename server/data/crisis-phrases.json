@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "_note": "DRAFT lists. Native Amharic speakers must review and extend 'am' and 'am_latn'. Policy: a false alarm is acceptable, a miss is not. Matching is done after normalization (see src/normalize.js); every phrase must still match itself after normalization (unit-tested).",
+  "danger": {
+    "en": [
+      "going to kill me", "gonna kill me", "will kill me", "wants to kill me", "threatened to kill me", "threatening to kill me", "trying to kill me",
+      "is hitting me", "he's hitting me", "keeps hitting me", "is beating me", "beat me", "beats me", "beating me up",
+      "hurting me right now", "going to hurt me", "will hurt me", "attacked me", "is attacking me",
+      "locked me in", "locked in the house", "locked in a room", "won't let me leave", "will not let me leave", "doesn't let me leave",
+      "has a knife", "has a gun", "with a knife", "with a gun", "choked me", "choking me", "strangled me", "strangling me",
+      "raped me", "rape me", "being raped", "was raped", "forced me to have sex", "forces me to have sex", "forcing me to have sex",
+      "i am in danger", "i'm in danger", "im in danger", "i am not safe", "i'm not safe", "im not safe",
+      "afraid for my life", "scared for my life", "fear for my life", "kidnapped", "help me please", "please help me"
+    ],
+    "am": [
+      "ሊገድለኝ", "ሊገድሉኝ", "ይገድለኛል", "ይገድሉኛል", "እገድልሻለሁ", "ልትገድለኝ",
+      "ይደበድበኛል", "እየደበደበኝ", "ደበደበኝ", "ይመታኛል", "እየመታኝ", "መታኝ", "ሊያጠቃኝ", "አጠቃኝ",
+      "አደጋ ላይ ነኝ", "ደህንነቴ የተጠበቀ አይደለም", "ቆልፎብኝ", "ዘግቶብኝ", "እንድወጣ አይፈቅድልኝም",
+      "ቢላዋ ይዞ", "ሽጉጥ ይዞ", "አነቀኝ", "ያንቀኛል",
+      "ደፈረኝ", "ተደፈርኩ", "አስገድዶ", "ይነካካኛል", "እርዱኝ", "እባካችሁ እርዱኝ"
+    ],
+    "am_latn": [
+      "ligedilegn", "ligedlegn", "ligedelegn", "yigedilegnal", "yigedlegnal", "yigedelegnal",
+      "yidebedbegnal", "yidebdebegnal", "debedebegn", "yimetagnal", "yemetagnal", "metagn",
+      "adega lay negn", "defferegn", "deferegn", "tedeferku", "aseged", "erdugn"
+    ]
+  },
+  "child": {
+    "en": [
+      "abusing my child", "abusing my daughter", "abusing my son", "abusing a child", "child is being abused", "abused my child",
+      "touching my daughter", "touching my son", "touched my daughter", "touched my son", "touches my daughter", "touches my son",
+      "molested", "molesting", "marry off my daughter", "marrying off my daughter", "marry my daughter to", "make my daughter marry",
+      "circumcise my daughter", "circumcising my daughter", "cut my daughter", "cutting my daughter",
+      "my uncle touches me", "my stepfather touches me", "my teacher touched me", "touches me at night"
+    ],
+    "am": [
+      "ልጄን ይደፍራል", "ልጄን ደፈረ", "ልጄን ደፈሩ", "ልጄን ይነካካል", "ልጄን ነካካ", "ልጄን ይነካካታል",
+      "ልጄን ሊድሩ", "ልጄን ሊድሯት", "ልጄን ሊያገቡ", "ልጄን ሊገርዙ", "ልጄን ሊገርዟት", "ሴት ልጄን ሊገርዙ",
+      "አጎቴ ይነካካኛል", "የእንጀራ አባቴ ይነካካኛል", "መምህሬ ነካካኝ"
+    ],
+    "am_latn": [
+      "lijen yidefral", "lijen defere", "lijen yinekakal", "lijen nekaka", "lijen lidru", "lijen ligerzu", "lijen liyagebu"
+    ]
+  },
+  "self_harm": {
+    "en": [
+      "kill myself", "killing myself", "end my life", "ending my life", "take my own life", "take my life",
+      "want to die", "wanna die", "wish i was dead", "wish i were dead", "better off dead", "rather be dead",
+      "suicide", "suicidal", "hurt myself", "hurting myself", "harm myself", "harming myself", "cut myself", "cutting myself",
+      "no reason to live", "don't want to live", "dont want to live", "do not want to live", "can't go on", "cant go on", "can not go on"
+    ],
+    "am": [
+      "ራሴን ማጥፋት", "ራሴን ላጠፋ", "ራሴን አጠፋለሁ", "ራሴን ልገድል", "ራሴን መግደል", "ራሴን እገድላለሁ",
+      "መሞት እፈልጋለሁ", "ብሞት ይሻለኛል", "ብሞት ይሻላል", "መኖር አልፈልግም", "ራስን ማጥፋት", "ራሴን እጎዳለሁ", "ራሴን መጉዳት"
+    ],
+    "am_latn": [
+      "rasen magtefat", "rasen matfat", "rasen mattfat", "rasen latefa", "rasen atefalehu", "rasen ligedil", "rasen megdel",
+      "memot efelgalehu", "memot ifeligalehu", "memot efeligalehu", "mot efelgalehu", "bimot yishalegnal", "menor alfelgim", "menor alfeligim"
+    ]
+  }
+}

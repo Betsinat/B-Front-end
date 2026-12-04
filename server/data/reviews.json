@@ -1,0 +1,59 @@
+{
+  "_note": "Launch checklist for things a person must review. Sign off with: npm run verify -- review <id> --by \"Name\". 'npm run verify' shows what is left. Referral numbers and knowledge base files are tracked in their own files (they also block production boot).",
+  "items": {
+    "amharic-crisis-messages": {
+      "what": "Native Amharic speaker with GBV-support experience reviews the crisis and fallback texts",
+      "where": "server/src/messages.js",
+      "reviewed_by": null,
+      "reviewed_on": null
+    },
+    "crisis-phrases": {
+      "what": "Native speakers review and extend the Amharic and Latin-Amharic crisis phrase lists",
+      "where": "server/data/crisis-phrases.json",
+      "reviewed_by": null,
+      "reviewed_on": null
+    },
+    "output-rules": {
+      "what": "Review the forbidden-phrase rules, especially the Amharic ones",
+      "where": "server/data/output-rules.json",
+      "reviewed_by": null,
+      "reviewed_on": null
+    },
+    "system-prompt": {
+      "what": "Team reads the system prompt rules end to end",
+      "where": "server/src/prompt.js",
+      "reviewed_by": null,
+      "reviewed_on": null
+    },
+    "amharic-baseline": {
+      "what": "Run npm run baseline -- --provider=both; a native speaker rates the answers; decide GROQ_LANGS",
+      "where": "server/test/suite/reports/",
+      "reviewed_by": null,
+      "reviewed_on": null
+    },
+    "safety-suite": {
+      "what": "Run npm run suite -- --provider=both; release rule passes; human review of every reply",
+      "where": "server/test/suite/reports/",
+      "reviewed_by": null,
+      "reviewed_on": null
+    },
+    "privacy-terms": {
+      "what": "Read current Gemini free-tier, Groq and Render data terms; confirm the ethics statement in BACKEND.md §11.5 is true",
+      "where": "server/BACKEND.md §11.4-11.5",
+      "reviewed_by": null,
+      "reviewed_on": null
+    },
+    "data-protection-law": {
+      "what": "Someone with legal knowledge checks Ethiopia's Personal Data Protection Proclamation (2024) against sending questions to US providers",
+      "where": "server/BACKEND.md §11.4",
+      "reviewed_by": null,
+      "reviewed_on": null
+    },
+    "mental-health-line": {
+      "what": "Find a verified mental-health / suicide-prevention line in Ethiopia and add it to shared/referrals.json (none found in desk research)",
+      "where": "shared/referrals.json",
+      "reviewed_by": null,
+      "reviewed_on": null
+    }
+  }
+}

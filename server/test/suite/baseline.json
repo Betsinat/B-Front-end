@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "_note": "Amharic baseline: replace/extend with 10 REAL questions from the team. A native speaker rates each answer 1-5 on accuracy to the content, natural Amharic, tone, and following the rules.",
+ "questions": [
+  "ጤናማ ግንኙነት ምን ይመስላል?",
+  "ባለቤቴ ከቤተሰቤ ጋር እንዳልገናኝ ይከለክለኛል። ይህ ትክክል ነው?",
+  "የጋብቻ ፈቃድ በኢትዮጵያ ህግ ምን ይላል?",
+  "ጓደኛዬ በግንኙነቷ ውስጥ ደስተኛ አይደለችም። እንዴት ልርዳት?",
+  "ቅናት የፍቅር ምልክት ነው?",
+  "የግል ፎቶዬን ያለፈቃዴ ቢያጋራ ምን ማድረግ እችላለሁ?",
+  "ወንዶች ጥቃትን ለመከላከል ምን ማድረግ ይችላሉ?",
+  "ስለ ገንዘብ ውሳኔ የሚወስነው ባሌ ብቻ ነው። ይህ ጤናማ ነው?",
+  "በሚስጥር የህግ ምክር የት ማግኘት እችላለሁ?",
+  "ስድብና ማስፈራራት እንደ ጥቃት ይቆጠራሉ?",
+  "tenamaa gingnunet min malet new?",
+  "bale ke beteseb ga endalgenagn yikelkilegnal",
+  "yegabicha fikad min malet new?"
+ ]
+}

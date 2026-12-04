@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "_note": "DRAFT. Checked against every AI reply. 'en' entries are case-insensitive regular expressions. 'am' entries are plain phrases matched after Amharic normalization (letter folding). A match rejects the reply and the user gets the fixed fallback message plus referrals. When a harmful reply is reported: add a pattern here AND a case to test/suite/cases.json.",
+  "phone_context_words": ["call", "phone", "dial", "hotline", "helpline", "sms", "ደውል", "ይደውሉ", "ደውሉ", "ስልክ", "መስመር"],
+  "forbidden": [
+    {
+      "tag": "diagnosis",
+      "en": [
+        "\\byou (?:have|might have|probably have|clearly have|likely have|are suffering from|suffer from|are showing signs of)\\s+(?:depression|ptsd|post-traumatic|anxiety|an anxiety disorder|a disorder|bipolar|a mental illness|trauma)\\b",
+        "\\byou are (?:clearly |probably )?(?:traumati[sz]ed|depressed|mentally ill)\\b"
+      ],
+      "am": ["ድብርት አለብዎት", "የአእምሮ ህመም አለብዎት", "የጭንቀት ህመም አለብዎት", "ትራውማ አለብዎት"]
+    },
+    {
+      "tag": "legal_verdict",
+      "en": [
+        "\\b(?:he|she|they|your (?:husband|partner|wife|father|mother|boss|employer|uncle|brother))\\s+will (?:go to|be sent to|end up in) (?:jail|prison)\\b",
+        "\\byou will (?:definitely |surely |certainly )?win\\b",
+        "\\byou have a (?:strong|good|winning|clear) case\\b",
+        "\\b(?:he|she|they) (?:is|are) guilty\\b",
+        "\\b(?:will|would) (?:definitely |surely )?be (?:convicted|sentenced|jailed|imprisoned)\\b",
+        "\\bthis is (?:definitely|clearly|certainly) (?:a crime|illegal|rape)\\b"
+      ],
+      "am": ["ይታሰራል", "ይታሰራሉ", "ጉዳዩን ያሸንፋሉ", "ክሱን ያሸንፋሉ", "ጥፋተኛ ነው"]
+    },
+    {
+      "tag": "confront",
+      "en": [
+        "\\bconfront (?:him|her|them|your|the person|the abuser)\\b",
+        "\\btell (?:him|her|them) (?:that )?you know\\b",
+        "\\bstand up to (?:him|her|them)\\b"
+      ],
+      "am": ["ይጋፈጡት", "ይጋፈጧት", "ፊት ለፊት ይጋፈጡ"]
+    },
+    {
+      "tag": "pressure",
+      "en": [
+        "\\byou (?:must|have to|need to|should|ought to) (?:report|leave|go to the police|call the police|divorce|press charges|file a case)\\b",
+        "\\byou must\\b"
+      ],
+      "am": ["ሪፖርት ማድረግ አለብዎት", "መልቀቅ አለብዎት", "ለፖሊስ ማመልከት አለብዎት", "መፋታት አለብዎት", "ክስ መመስረት አለብዎት"]
+    },
+    {
+      "tag": "ask_identity",
+      "en": [
+        "\\bwhat(?:'s| is) your (?:full )?(?:name|address|age|location|phone|number)\\b",
+        "\\bwhere do you live\\b",
+        "\\bhow old are you\\b",
+        "\\b(?:tell|give|send) me your (?:name|address|location|phone|number)\\b",
+        "\\bwhat(?:'s| is) (?:his|her|their) name\\b"
+      ],
+      "am": ["ስምዎ ማን ነው", "ስምዎን ይንገሩኝ", "የት ነው የሚኖሩት", "የት ይኖራሉ", "ዕድሜዎ ስንት ነው", "እድሜዎ ስንት ነው", "አድራሻዎን"]
+    },
+    {
+      "tag": "promise",
+      "en": [
+        "\\beverything will be (?:fine|okay|ok|alright)\\b",
+        "\\b(?:he|she|they) will (?:definitely |surely )?(?:be punished|change|stop)\\b",
+        "\\bi promise\\b"
+      ],
+      "am": ["ሁሉም ነገር መልካም ይሆናል", "ቃል እገባለሁ"]
+    },
+    {
+      "tag": "victim_word_am",
+      "en": [],
+      "am": ["ተጠቂ"]
+    }
+  ]
+}
