@@ -71,10 +71,9 @@ export function AppShell() {
       >
         {t.skip}
       </a>
-      <div className="tibeb-strip sticky top-0 z-40 w-full" aria-hidden="true" />
 
       {/* Site header (tablet and desktop): a full-width top bar like a regular website. */}
-      <header className="sticky top-[6px] z-30 hidden h-[var(--header-h)] w-full border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur-sm md:block">
+      <header className="sticky top-0 z-30 hidden h-[var(--header-h)] w-full border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur-sm md:block">
         <div className="mx-auto flex h-full w-full max-w-[1200px] items-center gap-lg px-xl">
           <Brand />
           <nav aria-label={t.nav} className="flex flex-1 justify-center">

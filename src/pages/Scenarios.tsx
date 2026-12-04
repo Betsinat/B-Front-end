@@ -53,7 +53,7 @@ export function Scenarios() {
             </div>
           </article>
 
-          <section aria-labelledby="choices-label" className="flex flex-col gap-sm lg:sticky lg:top-[140px]">
+          <section aria-labelledby="choices-label" className="flex flex-col gap-sm lg:sticky lg:top-[134px]">
             <h2 id="choices-label" className="text-label-md text-on-surface-variant">{c.choicesLbl}</h2>
             {c.choices.map((label, i) => (
               <Link

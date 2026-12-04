@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { ActionCard, LangSwitch, Page, PageHeader, TibebBanner, TopBar, btn } from '../components/ui';
@@ -55,8 +56,15 @@ const copy = {
 export function Home() {
   const c = useCopy(copy);
   const tr = useT();
-  const { state } = useStore();
+  const { state, update } = useStore();
   usePageTitle(c.title);
+  // First visit on this device: cards arrive one after another, just this once.
+  const [intro] = useState(() => !state.homeIntroSeen && window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
+  useEffect(() => {
+    if (!state.homeIntroSeen) update({ homeIntroSeen: true });
+  }, [state.homeIntroSeen, update]);
+  const stagger = (i: number) =>
+    intro ? { className: 'animate-stagger-in', style: { animationDelay: `${i * 50}ms` } } : { className: '', style: undefined };
 
   const done = state.completed.length;
   const pct = Math.round((done / TOPICS.length) * 100);
@@ -87,15 +95,18 @@ export function Home() {
           </>
         }
       />
-      <Page>
-        <PageHeader title={returning ? c.greeting : c.greetingNew} lead={c.subtitle} />
+      <Page noEnter={intro}>
+        <div {...stagger(0)}>
+          <PageHeader title={returning ? c.greeting : c.greetingNew} lead={c.subtitle} />
+        </div>
 
         <div className="grid gap-lg lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-xl">
           <div className="flex flex-col gap-lg">
             {/* Continue learning */}
             <Link
               to={`/learn/${resume.id}`}
-              className="pressable group flex items-center justify-between gap-md rounded-lg border border-outline-variant bg-primary-container p-lg hover:bg-[#C9E4D9]"
+              style={stagger(1).style}
+              className={`${stagger(1).className} pressable group flex items-center justify-between gap-md rounded-lg border border-outline-variant bg-primary-container p-lg hover:bg-[#C9E4D9]`}
             >
               <span className="flex flex-col gap-xs">
                 <span className="text-label-md text-on-primary-container">{returning ? c.continueLbl : c.startLbl}</span>
@@ -108,7 +119,7 @@ export function Home() {
             </Link>
 
             {/* Today's lesson */}
-            <article className="flex flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
+            <article style={stagger(2).style} className={`${stagger(2).className} flex flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest`}>
               <TibebBanner palette="clay" className="h-40 border-b border-outline-variant lg:h-48" />
               <div className="flex flex-col gap-sm p-lg md:p-xl">
                 <div className="flex items-center justify-between gap-sm">
@@ -128,9 +139,9 @@ export function Home() {
           </div>
 
           <div className="flex flex-col gap-md">
-            <ActionCard to="/check-in" icon="self_improvement" tileClass="bg-primary-container text-on-primary-container" title={c.checkinTitle} description={c.checkinDesc} />
-            <ActionCard to="/scenarios" icon="forum" tileClass="bg-secondary-container text-on-secondary-container" title={c.scenarioTitle} description={c.scenarioDesc} />
-            <ActionCard to="/help-a-friend" icon="diversity_3" tileClass="bg-tertiary-container text-on-tertiary-container" title={c.friendTitle} description={c.friendDesc} />
+            <div {...stagger(3)}><ActionCard to="/check-in" icon="self_improvement" tileClass="bg-primary-container text-on-primary-container" title={c.checkinTitle} description={c.checkinDesc} /></div>
+            <div {...stagger(4)}><ActionCard to="/scenarios" icon="forum" tileClass="bg-secondary-container text-on-secondary-container" title={c.scenarioTitle} description={c.scenarioDesc} /></div>
+            <div {...stagger(5)}><ActionCard to="/help-a-friend" icon="diversity_3" tileClass="bg-tertiary-container text-on-tertiary-container" title={c.friendTitle} description={c.friendDesc} /></div>
           </div>
         </div>
       </Page>

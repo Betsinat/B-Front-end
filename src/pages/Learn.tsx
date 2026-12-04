@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { LangSwitch, Page, PageHeader, TibebBanner, TopBar } from '../components/ui';
+import { IconSwap, LangSwitch, Page, PageHeader, TibebBanner, TopBar } from '../components/ui';
 import { TOPICS, toneClasses, type Topic } from '../data/content';
 import { useCopy, useStore, useT } from '../store';
 import { useSpeech } from '../speech';
@@ -87,7 +87,7 @@ function TopicRow({ topic }: { topic: Topic }) {
             isPlaying ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-primary hover:bg-primary-container'
           }`}
         >
-          <Icon name={isPlaying ? 'pause' : 'play_arrow'} size={22} filled />
+          <IconSwap on={isPlaying} off="play_arrow" onIcon="pause" size={22} filled />
         </button>
       )}
     </li>

@@ -54,6 +54,8 @@ export function CheckIn() {
   const navigate = useNavigate();
   // Answers live only in memory and travel to the result screen in router state.
   const [answers, setAnswers] = useState<Answer[]>([]);
+  // 1 = moving forward, -1 = going back; the question card enters from that side.
+  const [dir, setDir] = useState(0);
   const idx = answers.length;
   const n = QUESTIONS.length;
   usePageTitle(c.title);
@@ -61,7 +63,10 @@ export function CheckIn() {
   const record = (a: Answer) => {
     const next = [...answers, a];
     if (next.length >= n) navigate('/check-in/result', { state: { answers: next } });
-    else setAnswers(next);
+    else {
+      setDir(1);
+      setAnswers(next);
+    }
   };
 
   const q = QUESTIONS[Math.min(idx, n - 1)];
@@ -96,7 +101,7 @@ export function CheckIn() {
         </div>
 
         <div className="flex flex-1 flex-col justify-between gap-xl pt-lg">
-          <section key={idx} className="animate-surface-enter flex flex-col gap-md rounded-lg border border-outline-variant bg-surface-container-lowest p-xl md:p-2xl">
+          <section key={idx} style={{ '--enter-x': `${dir * 16}px` } as React.CSSProperties} className="animate-slide-enter flex flex-col gap-md rounded-lg border border-outline-variant bg-surface-container-lowest p-xl md:p-2xl">
             <p className="text-label-md text-primary">{c.note}</p>
             <h1 className="text-balance text-headline-md text-on-surface md:text-headline-lg">{q[state.lang]}</h1>
           </section>
@@ -117,7 +122,10 @@ export function CheckIn() {
 
           <div className="flex items-center justify-between gap-md">
             {idx > 0 ? (
-              <button type="button" onClick={() => setAnswers(answers.slice(0, -1))} className={btn.quiet}>
+              <button type="button" onClick={() => {
+                  setDir(-1);
+                  setAnswers(answers.slice(0, -1));
+                }} className={btn.quiet}>
                 <Icon name="arrow_back" size={20} />
                 <span className="sr-only xs:not-sr-only">{c.back}</span>
               </button>

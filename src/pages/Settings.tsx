@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../components/Icon';
-import { BackLink, LangSwitch, Page, PageHeader, TopBar, btn } from '../components/ui';
+import { AnimatedHeight, BackLink, LangSwitch, Page, PageHeader, SlideThumb, TopBar, btn } from '../components/ui';
 import { MYTHS, TOPICS } from '../data/content';
-import { useCopy, useStore, type Lang } from '../store';
+import { useCopy, useLang, useStore, type Lang } from '../store';
 import { usePageTitle } from '../usePageTitle';
 
 const copy = {
@@ -79,16 +79,18 @@ function Row({ label, id, children }: { label: string; id: string; children: Rea
 
 function Segmented<T extends string | number>({ labelledBy, value, options, onChange }: { labelledBy: string; value: T; options: { value: T; label: string; lang?: Lang; mono?: boolean }[]; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-labelledby={labelledBy} className="flex items-center gap-xs rounded-md border border-outline-variant bg-surface-container-low p-xs">
+    <div role="group" aria-labelledby={labelledBy} className="relative flex items-center gap-xs rounded-md border border-outline-variant bg-surface-container-low p-xs">
+      <SlideThumb index={Math.max(0, options.findIndex((o) => o.value === value))} className="inset-y-xs rounded-sm bg-primary" />
       {options.map((o) => (
         <button
           key={String(o.value)}
+          data-thumb-item
           type="button"
           lang={o.lang}
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`pressable min-h-[40px] min-w-[56px] rounded-sm px-md ${o.mono ? 'font-mono text-mono-sm tabular-nums' : 'text-label-md'} ${
-            value === o.value ? 'bg-primary text-on-primary' : 'text-on-surface hover:bg-surface-container'
+          className={`pressable relative min-h-[40px] min-w-[56px] rounded-sm px-md ${o.mono ? 'font-mono text-mono-sm tabular-nums' : 'text-label-md'} ${
+            value === o.value ? 'text-on-primary' : 'text-on-surface hover:bg-surface-container/60'
           }`}
         >
           {o.label}
@@ -101,8 +103,11 @@ function Segmented<T extends string | number>({ labelledBy, value, options, onCh
 export function Settings() {
   const c = useCopy(copy);
   const { state, update, clearAll } = useStore();
+  const { setLang } = useLang();
   const [confirming, setConfirming] = useState(false);
   const [cleared, setCleared] = useState(false);
+  // After the confirm panel has been opened once, the button fades back in when it returns.
+  const [touched, setTouched] = useState(false);
   usePageTitle(c.title);
 
   const quizValues = Object.values(state.quizzes);
@@ -134,7 +139,7 @@ export function Settings() {
               {stats.map((s) => (
                 <div key={s.label} className={`flex flex-col-reverse gap-xs rounded-md p-md ${s.tile}`}>
                   <dt className="text-label-md">{s.label}</dt>
-                  <dd className="text-headline-md tabular-nums">{s.value}</dd>
+                  <dd key={s.value} className={`text-headline-md tabular-nums ${cleared ? 'animate-value-in' : ''}`}>{s.value}</dd>
                 </div>
               ))}
             </dl>
@@ -148,7 +153,7 @@ export function Settings() {
                     <span className="text-label-lg text-on-surface">{b.name}</span>
                     <span className="text-body-sm text-on-surface-variant">{b.hint}</span>
                   </span>
-                  <span className={`shrink-0 rounded-full px-sm py-xs text-label-sm ${b.earned ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant'}`}>
+                  <span key={String(b.earned)} className={`${cleared ? 'animate-value-in' : ''} shrink-0 rounded-full px-sm py-xs text-label-sm ${b.earned ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant'}`}>
                     {b.earned ? c.earned : c.notYet}
                   </span>
                 </li>
@@ -162,7 +167,7 @@ export function Settings() {
                 <Segmented<Lang>
                   labelledBy="pref-lang"
                   value={state.lang}
-                  onChange={(lang) => update({ lang })}
+                  onChange={setLang}
                   options={[{ value: 'en', label: 'English', lang: 'en' }, { value: 'am', label: 'አማርኛ', lang: 'am' }]}
                 />
               </Row>
@@ -198,12 +203,23 @@ export function Settings() {
                     aria-hidden="true"
                     className={`inline-flex h-[30px] w-[30px] items-center justify-center rounded-full bg-surface-container-lowest transition-transform duration-state-change ease-state-change ${state.highContrast ? 'translate-x-[36px]' : ''}`}
                   >
-                    {state.highContrast && <Icon name="check" size={18} className="text-primary" />}
+                    {/* The tick arrives just after the knob does, and leaves at once. */}
+                    <span
+                      className="inline-flex"
+                      style={{
+                        opacity: state.highContrast ? 1 : 0,
+                        transform: state.highContrast ? 'none' : 'scale(0.6)',
+                        transition: `opacity 150ms var(--ease-out) ${state.highContrast ? '60ms' : '0ms'}, transform 150ms var(--ease-out) ${state.highContrast ? '60ms' : '0ms'}`,
+                      }}
+                    >
+                      <Icon name="check" size={18} className="text-primary" />
+                    </span>
                   </span>
                 </button>
               </Row>
             </section>
 
+            <AnimatedHeight className="flex flex-col gap-lg">
             {confirming ? (
               <div className="animate-fade-in flex flex-col gap-md rounded-lg border border-secondary bg-secondary-container p-lg text-on-secondary-container" role="alertdialog" aria-labelledby="confirm-text">
                 <p id="confirm-text" className="text-body-md">{c.confirm}</p>
@@ -227,7 +243,7 @@ export function Settings() {
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={() => { setCleared(false); setConfirming(true); }} className={btn.soft}>
+              <button type="button" onClick={() => { setCleared(false); setTouched(true); setConfirming(true); }} className={`${btn.soft} ${touched ? 'animate-fade-in' : ''}`}>
                 <Icon name="delete" size={20} />
                 {c.clear}
               </button>
@@ -235,6 +251,7 @@ export function Settings() {
             {cleared && (
               <p className="animate-fade-in text-center text-body-sm text-primary" role="status">{c.cleared}</p>
             )}
+            </AnimatedHeight>
           </div>
         </div>
       </Page>

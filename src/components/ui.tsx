@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 import { useLang, type Lang } from '../store';
@@ -39,12 +40,26 @@ export function LangSwitch() {
 
 /** The contextual strip at the top of every screen (back link, language, actions). */
 export function TopBar({ start, end }: { start?: ReactNode; end?: ReactNode }) {
+  // A soft shadow fades in once content scrolls underneath the bar.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   return (
-    <div className="sticky top-[calc(6px+var(--header-h))] z-20 border-b border-outline-variant bg-surface-container-low/95 backdrop-blur-sm supports-[backdrop-filter]:bg-surface-container-low/85">
+    <div className="sticky top-[var(--header-h)] z-20 border-b border-outline-variant bg-surface-container-low/95 backdrop-blur-sm supports-[backdrop-filter]:bg-surface-container-low/85">
       <div className="mx-auto flex min-h-[52px] w-full max-w-[1200px] items-center justify-between gap-sm px-lg py-sm md:px-xl">
         <div className="flex min-w-0 items-center gap-xs">{start}</div>
         <div className="flex shrink-0 items-center gap-xs">{end}</div>
       </div>
+      <span
+        aria-hidden="true"
+        data-topbar-shadow
+        className="pointer-events-none absolute inset-x-0 top-full h-[12px] transition-opacity duration-150 ease-linear"
+        style={{ opacity: scrolled ? 1 : 0, background: 'linear-gradient(rgb(29 27 25 / 0.07), rgb(29 27 25 / 0))' }}
+      />
     </div>
   );
 }
@@ -69,9 +84,9 @@ const widths = {
 };
 
 /** Content column. Mobile is full-bleed with 16px gutters; wider screens get a measured column. */
-export function Page({ width = 'wide', children, className = '' }: { width?: keyof typeof widths; children: ReactNode; className?: string }) {
+export function Page({ width = 'wide', children, className = '', noEnter = false }: { width?: keyof typeof widths; children: ReactNode; className?: string; noEnter?: boolean }) {
   return (
-    <div className={`animate-surface-enter mx-auto w-full ${widths[width]} px-lg pb-2xl md:px-xl md:pb-3xl ${className}`}>
+    <div className={`${noEnter ? '' : 'animate-surface-enter'} mx-auto w-full ${widths[width]} px-lg pb-2xl md:px-xl md:pb-3xl ${className}`}>
       {children}
     </div>
   );
@@ -184,6 +199,80 @@ export function TibebBanner({ palette = 'clay', className = '' }: { palette?: ke
       </div>
       <div className="rotate-180">{band}</div>
     </div>
+  );
+}
+
+/**
+ * A highlight that slides behind the selected option of a segmented control or tab row.
+ * Put `data-thumb-item` on each option inside the container; it measures the selected one.
+ */
+export function SlideThumb({ index, className = '' }: { index: number; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null);
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => {
+    const parent = ref.current?.parentElement;
+    if (!parent) return;
+    const measure = () => {
+      const item = parent.querySelectorAll<HTMLElement>('[data-thumb-item]')[index];
+      if (item) setBox({ x: item.offsetLeft, w: item.offsetWidth });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(parent);
+    return () => ro.disconnect();
+  }, [index]);
+  // Appear in place first; only later changes slide.
+  useLayoutEffect(() => {
+    if (box && !ready) requestAnimationFrame(() => setReady(true));
+  }, [box, ready]);
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className={`pointer-events-none absolute left-0 ${ready ? 'slide-thumb' : ''} ${className}`}
+      style={box ? { width: box.w, transform: `translateX(${box.x}px)` } : { opacity: 0 }}
+    />
+  );
+}
+
+/**
+ * Smoothly animates its height whenever its content grows or shrinks.
+ * It always clips, so new content can never show outside the old height for even a frame;
+ * a 6px inset keeps focus rings (3px + 2px offset) visible inside the clip.
+ */
+const RING_ROOM = 6;
+export function AnimatedHeight({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const inner = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | 'auto'>('auto');
+  useLayoutEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const h = el.offsetHeight + RING_ROOM * 2;
+      flushSync(() => setHeight(h));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div
+      style={{ height, overflow: 'hidden', margin: -RING_ROOM, padding: RING_ROOM, transition: 'height 250ms var(--ease-out)' }}
+    >
+      <div ref={inner} className={className}>{children}</div>
+    </div>
+  );
+}
+
+/** Two icons sharing one spot; switching `on` crossfades between them. */
+export function IconSwap({
+  on, off, onIcon, size = 20, filled, offFilled = filled, onFilled = filled, className = '',
+}: { on: boolean; off: IconName; onIcon: IconName; size?: number; filled?: boolean; offFilled?: boolean; onFilled?: boolean; className?: string }) {
+  return (
+    <span className={`icon-swap ${className}`} aria-hidden="true">
+      <span data-off={on} className="inline-flex"><Icon name={off} size={size} filled={offFilled} /></span>
+      <span data-off={!on} className="inline-flex"><Icon name={onIcon} size={size} filled={onFilled} /></span>
+    </span>
   );
 }
 

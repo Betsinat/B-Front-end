@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { BackLink, LangSwitch, Page, PageHeader, TopBar, btn } from '../components/ui';
+import { BackLink, IconSwap, LangSwitch, Page, PageHeader, TopBar, btn } from '../components/ui';
 import { MYTHS } from '../data/content';
 import { useCopy, useStore, useT } from '../store';
 import { usePageTitle } from '../usePageTitle';
@@ -54,8 +54,14 @@ export function MythVsFact() {
   const [flipped, setFlipped] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
-  const drag = useRef<{ x: number; y: number } | null>(null);
+  const [closing, setClosing] = useState(false);
+  const drag = useRef<{ x: number; y: number; t: number; raw: number } | null>(null);
   const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  // Swipe exit: the card leaves toward this side (-1 left, 1 right) before the next one comes in.
+  const [exitDir, setExitDir] = useState(0);
+  const [snap, setSnap] = useState(false);
+  const [enterDir, setEnterDir] = useState(0);
   const n = MYTHS.length;
   const card = MYTHS[idx];
   usePageTitle(c.title);
@@ -63,7 +69,30 @@ export function MythVsFact() {
   const go = (delta: number) => {
     setFlipped(false);
     setDx(0);
+    setEnterDir(delta);
     setIdx((i) => (i + delta + n) % n);
+  };
+
+  // A committed swipe: fling the card off the side it was pushed to, then bring in the next.
+  const swipeTo = (delta: number) => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return go(delta);
+    setExitDir(-delta);
+    window.setTimeout(() => {
+      setSnap(true);
+      setExitDir(0);
+      go(delta);
+      requestAnimationFrame(() => requestAnimationFrame(() => setSnap(false)));
+    }, 250);
+  };
+
+  const closeShare = () => {
+    if (closing) return;
+    setClosing(true);
+    window.setTimeout(() => {
+      setSharing(false);
+      setClosing(false);
+    }, 250);
   };
 
   const flip = () => {
@@ -77,7 +106,7 @@ export function MythVsFact() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (sharing) {
-        if (e.key === 'Escape') setSharing(false);
+        if (e.key === 'Escape') closeShare();
         return;
       }
       const tag = (e.target as HTMLElement).tagName;
@@ -92,21 +121,38 @@ export function MythVsFact() {
   const shareText = `${tr(card.fact)}\n${tr(card.source)}`;
   const shareUrl = typeof window !== 'undefined' ? window.location.origin + '/myths' : '';
   const allSeen = state.factsSeen.length >= n;
+  // Only celebrate the badge the moment it is earned, not on later visits.
+  const seenAtLoad = useRef(allSeen);
 
   const onPointerDown = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest('button')) return;
-    drag.current = { x: e.clientX, y: e.clientY };
+    if (exitDir) return;
+    drag.current = { x: e.clientX, y: e.clientY, t: performance.now(), raw: 0 };
+    // Keep receiving the drag even if the finger leaves the card or the screen edge.
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      /* pointer already released */
+    }
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (!drag.current) return;
-    const ddx = e.clientX - drag.current.x;
-    if (Math.abs(ddx) > Math.abs(e.clientY - drag.current.y)) setDx(Math.max(-120, Math.min(120, ddx)));
+    const raw = e.clientX - drag.current.x;
+    if (Math.abs(raw) <= Math.abs(e.clientY - drag.current.y)) return;
+    drag.current.raw = raw;
+    setDragging(true);
+    // Past 120px the card keeps following, but with resistance (rubber band).
+    const abs = Math.abs(raw);
+    setDx(Math.sign(raw) * (abs <= 120 ? abs : 120 + (abs - 120) * 0.25));
   };
   const onPointerUp = () => {
     if (!drag.current) return;
+    const { raw, t } = drag.current;
     drag.current = null;
-    if (dx < -60) go(1);
-    else if (dx > 60) go(-1);
+    setDragging(false);
+    const velocity = Math.abs(raw) / Math.max(1, performance.now() - t);
+    const commit = Math.abs(raw) > 60 || (velocity > 0.11 && Math.abs(raw) > 10);
+    if (commit) swipeTo(raw < 0 ? 1 : -1);
     else setDx(0);
   };
 
@@ -167,10 +213,18 @@ export function MythVsFact() {
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            style={{ transform: dx ? `translateX(${dx}px) rotate(${dx / 40}deg)` : undefined, transition: dx ? 'none' : 'transform 250ms cubic-bezier(0.2,0,0,1)' }}
+            style={{
+              transform: exitDir
+                ? `translateX(${exitDir * 110}%) rotate(${exitDir * 6}deg)`
+                : dx
+                  ? `translateX(${dx}px) rotate(${dx / 40}deg)`
+                  : undefined,
+              transition: dragging || snap ? 'none' : exitDir ? 'transform 250ms var(--ease-out)' : 'transform 300ms var(--ease-out)',
+            }}
           >
-            {/* Entrance lives on a wrapper so its fill-mode never fights the flip transform. */}
-            <div key={`${idx}`} className="animate-surface-enter">
+            {/* Entrance lives on a wrapper so its fill-mode never fights the flip transform.
+                The next card comes in from the side opposite to where the last one left. */}
+            <div key={`${idx}`} className="animate-slide-enter" style={{ '--enter-x': `${enterDir * 24}px` } as React.CSSProperties}>
               <div className={`flip-card ${flipped ? 'is-flipped' : ''}`}>
                 {face('myth')}
                 {face('fact')}
@@ -199,20 +253,23 @@ export function MythVsFact() {
 
           {allSeen && (
             <p className="animate-fade-in flex items-center justify-center gap-sm text-center text-body-sm text-primary" role="status">
-              <Icon name="verified" size={18} filled /> {c.seenAll}
+              <span className={seenAtLoad.current ? 'inline-flex' : 'animate-badge-pop'}>
+                <Icon name="verified" size={18} filled />
+              </span>{' '}
+              {c.seenAll}
             </p>
           )}
         </div>
       </Page>
 
       {sharing && (
-        <div className="animate-fade-in fixed inset-0 z-40 flex items-end justify-center bg-on-surface/40 md:items-center md:p-xl" onClick={() => setSharing(false)}>
+        <div className={`share-backdrop fixed inset-0 z-40 flex items-end justify-center bg-on-surface/40 md:items-center md:p-xl ${closing ? 'is-closing' : ''}`} onClick={closeShare}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="share-title"
             onClick={(e) => e.stopPropagation()}
-            className="animate-sheet-up flex w-full max-w-[480px] flex-col gap-md rounded-t-xl border-t border-outline-variant bg-surface-container-lowest p-xl md:rounded-xl md:border"
+            className={`share-panel ${closing ? 'is-closing' : ''} flex w-full max-w-[480px] flex-col gap-md rounded-t-xl border-t border-outline-variant bg-surface-container-lowest p-xl md:rounded-xl md:border`}
             style={{ paddingBottom: 'calc(24px + env(safe-area-inset-bottom))' }}
           >
             <div className="flex items-center justify-between gap-md">
@@ -220,7 +277,7 @@ export function MythVsFact() {
               <button
                 type="button"
                 autoFocus
-                onClick={() => setSharing(false)}
+                onClick={closeShare}
                 aria-label={c.close}
                 className="pressable inline-flex h-[44px] w-[44px] items-center justify-center rounded-full bg-surface-container-low hover:bg-surface-container"
               >
@@ -234,7 +291,7 @@ export function MythVsFact() {
                 href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setSharing(false)}
+                onClick={closeShare}
                 className="pressable inline-flex min-h-[48px] items-center justify-center gap-sm rounded-md bg-primary-container px-lg py-md text-label-lg text-on-primary-container hover:bg-[#C9E4D9]"
               >
                 <Icon name="send" size={20} />
@@ -244,7 +301,7 @@ export function MythVsFact() {
                 href={`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setSharing(false)}
+                onClick={closeShare}
                 className="pressable inline-flex min-h-[48px] items-center justify-center gap-sm rounded-md bg-secondary-container px-lg py-md text-label-lg text-on-secondary-container hover:bg-[#F0D2BF]"
               >
                 <Icon name="chat" size={20} />
@@ -264,7 +321,7 @@ export function MythVsFact() {
               }}
               className={btn.quiet}
             >
-              <Icon name={copied ? 'check' : 'share'} size={20} />
+              <IconSwap on={copied} off="share" onIcon="check" size={20} />
               {copied ? c.copied : c.copy}
             </button>
           </div>

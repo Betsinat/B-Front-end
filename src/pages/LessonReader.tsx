@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { BackLink, LangSwitch, Page, TopBar, btn } from '../components/ui';
+import { BackLink, IconSwap, LangSwitch, Page, TopBar, btn } from '../components/ui';
 import { FEATURED_TOPIC, getTopic, type Lesson, type Topic } from '../data/content';
 import { useCopy, useStore, useT } from '../store';
 import { estimateSeconds, formatTime, useSpeech } from '../speech';
@@ -151,7 +151,7 @@ function LessonView({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
               aria-pressed={active && speech.playing}
               className="pressable inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-on-primary-container disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Icon name={active && speech.playing ? 'pause' : 'play_arrow'} size={24} filled />
+              <IconSwap on={active && speech.playing} off="play_arrow" onIcon="pause" size={24} filled />
             </button>
             <div className="flex min-w-0 flex-1 flex-col gap-xs">
               <div className="flex items-center justify-between gap-sm">
@@ -180,7 +180,7 @@ function LessonView({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
             aria-pressed={simple}
             className={`${btn.soft} w-full`}
           >
-            <Icon name="lightbulb" size={20} filled={simple} />
+            <IconSwap on={simple} off="lightbulb" onIcon="lightbulb" offFilled={false} onFilled />
             {simple ? c.full : c.simplify}
           </button>
 
@@ -221,6 +221,8 @@ function Quiz({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  // Which way the next question slides in: 1 = forward (Next), -1 = back to the start (Try again).
+  const [dir, setDir] = useState(0);
   const total = lesson.quiz.length;
   const item = lesson.quiz[idx];
 
@@ -232,6 +234,7 @@ function Quiz({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
 
   const advance = () => {
     if (idx < total - 1) {
+      setDir(1);
       setIdx(idx + 1);
       setPicked(null);
       return;
@@ -248,6 +251,7 @@ function Quiz({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
   };
 
   const restart = () => {
+    setDir(-1);
     setIdx(0);
     setPicked(null);
     setScore(0);
@@ -266,8 +270,8 @@ function Quiz({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
       {finished ? (
         <div className="animate-fade-in flex flex-col gap-md" role="status">
           <div className="flex items-start gap-md rounded-md bg-primary-container p-md text-on-primary-container">
-            <Icon name="spa" size={24} className="mt-[2px]" />
-            <div className="flex flex-col gap-xs">
+            <span className="animate-badge-pop mt-[2px]"><Icon name="spa" size={24} /></span>
+            <div className="animate-fade-in flex flex-col gap-xs [animation-delay:60ms]">
               <p className="text-title-md">{c.result(score, total)}</p>
               <p className="text-body-sm">{c.resultNote}</p>
             </div>
@@ -278,7 +282,7 @@ function Quiz({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
           </button>
         </div>
       ) : (
-        <>
+        <div key={idx} className="animate-slide-enter flex flex-col gap-md" style={{ '--enter-x': `${dir * 16}px` } as React.CSSProperties}>
           <p className="text-body-md font-semibold text-on-surface" id="quiz-q">
             {idx + 1}. {tr(item.q)}
           </p>
@@ -303,7 +307,9 @@ function Quiz({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
                   className={`pressable flex min-h-[48px] items-center justify-between gap-md rounded-md border px-lg py-sm text-left text-body-md text-on-surface ${style}`}
                 >
                   <span>{tr(o.text)}</span>
-                  {reveal && o.ok && <Icon name="check_circle" size={20} filled className="text-primary" />}
+                  {reveal && o.ok && (
+                    <span className="animate-icon-in"><Icon name="check_circle" size={20} filled className="text-primary" /></span>
+                  )}
                 </button>
               );
             })}
@@ -319,7 +325,7 @@ function Quiz({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
               </button>
             </div>
           )}
-        </>
+        </div>
       )}
     </section>
   );

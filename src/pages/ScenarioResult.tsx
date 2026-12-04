@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
-import { BackLink, LangSwitch, Page, TopBar, btn } from '../components/ui';
+import { BackLink, LangSwitch, Page, SlideThumb, TopBar, btn } from '../components/ui';
 import { useCopy, useStore } from '../store';
 import { usePageTitle } from '../usePageTitle';
 
@@ -101,22 +101,22 @@ export function ScenarioResult() {
         <div className="flex flex-col gap-lg pt-lg md:pt-2xl">
           <div className="flex flex-col gap-sm">
             <p className="text-label-md text-secondary" id="explore-label">{c.explore}</p>
-            <div role="tablist" aria-labelledby="explore-label" className="grid grid-cols-3 gap-xs" onKeyDown={onKey}>
+            <div role="tablist" aria-labelledby="explore-label" className="relative grid grid-cols-3 gap-xs rounded-md border border-outline-variant bg-surface-container-lowest p-xs" onKeyDown={onKey}>
+              <SlideThumb index={active} className="inset-y-xs rounded-sm border border-primary bg-primary-container" />
               {c.tabs.map((label, i) => (
                 <button
                   key={i}
                   ref={(el) => (tabRefs.current[i] = el)}
                   type="button"
                   role="tab"
+                  data-thumb-item
                   id={`tab-${i}`}
                   aria-selected={active === i}
                   aria-controls="outcome-panel"
                   tabIndex={active === i ? 0 : -1}
                   onClick={() => select(i)}
-                  className={`pressable min-h-[44px] rounded-md border px-sm text-label-md ${
-                    active === i
-                      ? 'border-primary bg-primary-container text-on-primary-container'
-                      : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
+                  className={`pressable relative min-h-[44px] rounded-sm px-sm text-label-md ${
+                    active === i ? 'text-on-primary-container' : 'text-on-surface hover:bg-surface-container-low'
                   }`}
                 >
                   {label}
@@ -130,7 +130,7 @@ export function ScenarioResult() {
             id="outcome-panel"
             role="tabpanel"
             aria-labelledby={`tab-${active}`}
-            className="animate-surface-enter flex flex-col gap-md rounded-lg border border-outline-variant bg-surface-container-lowest p-lg md:p-xl"
+            className="animate-fade-in flex flex-col gap-md rounded-lg border border-outline-variant bg-surface-container-lowest p-lg md:p-xl"
           >
             <div className="flex items-center gap-md">
               <span className={`inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full ${tabIcon[active].tile}`}>

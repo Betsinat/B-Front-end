@@ -18,6 +18,8 @@ export type AppState = {
   factsSeen: number[];
   /** Topic id of the lesson opened most recently. */
   lastLesson: string | null;
+  /** The first-visit Home entrance has been shown on this device. */
+  homeIntroSeen: boolean;
 };
 
 const STORAGE_KEY = 'selam_state_v1';
@@ -31,6 +33,7 @@ const DEFAULTS: AppState = {
   quizzes: {},
   factsSeen: [],
   lastLesson: null,
+  homeIntroSeen: false,
 };
 
 function load(): AppState {
@@ -109,7 +112,19 @@ export function useStore() {
 
 export function useLang() {
   const { state, update } = useStore();
-  return { lang: state.lang, setLang: (lang: Lang) => update({ lang }) };
+  const setLang = (lang: Lang) => {
+    if (lang === state.lang) return;
+    const main = document.getElementById('main');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!main || reduce || !main.animate) return update({ lang });
+    // Soften the swap: dip the page content, change language at the bottom, fade back.
+    const easing = 'cubic-bezier(0.77, 0, 0.175, 1)';
+    main.animate([{ opacity: 1 }, { opacity: 0.4 }], { duration: 90, easing }).finished.then(() => {
+      update({ lang });
+      main.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 90, easing });
+    });
+  };
+  return { lang: state.lang, setLang };
 }
 
 /** Pick the active-language strings from a `{ en, am }` copy table. */

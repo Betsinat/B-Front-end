@@ -41,6 +41,9 @@
   --c-inverse-primary: 159 209 192;
   --bottom-nav-h: 0px;
   --bottom-nav-space: 0px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --header-h: 64px;
   color-scheme: light;
 }
@@ -110,7 +113,7 @@
     );
   }
 
-  .pressable { transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out; }
+  .pressable { transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out, opacity 120ms var(--ease-out); }
   .pressable:active { transform: scale(0.98); }
 }
 
@@ -126,6 +129,49 @@
 .animate-surface-enter { animation: surface-enter 250ms cubic-bezier(0.2, 0, 0, 1) both; }
 .animate-fade-in { animation: fade-in 200ms ease-out both; }
 .animate-sheet-up { animation: sheet-up 300ms cubic-bezier(0.2, 0, 0, 1) both; }
+/* Share sheet: slides up from the bottom on phones, scales in as a dialog on wider screens. */
+@keyframes sheet-down { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.96); } }
+.share-backdrop { animation: fade-in 200ms ease-out both; }
+.share-backdrop.is-closing { animation: fade-out 250ms ease-out both; }
+.share-panel { animation: sheet-up 350ms var(--ease-drawer) both; }
+.share-panel.is-closing { animation: sheet-down 250ms cubic-bezier(0.4, 0, 1, 1) both; }
+@media (min-width: 768px) {
+  .share-backdrop.is-closing { animation-duration: 150ms; }
+  .share-panel { animation: pop-in 220ms var(--ease-out) both; }
+  .share-panel.is-closing { animation: pop-out 150ms ease-in both; }
+}
+
+/* Cards and steps that enter from a direction: set --enter-x on the element. */
+@keyframes slide-enter { from { opacity: 0; transform: translateX(var(--enter-x, 0px)); } to { opacity: 1; transform: none; } }
+.animate-slide-enter { animation: slide-enter 220ms var(--ease-out) both; }
+
+/* Badges earned: a small one-time pop. */
+@keyframes badge-pop { 0% { opacity: 0; transform: scale(0.5); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+.animate-badge-pop { display: inline-flex; animation: badge-pop 450ms var(--ease-out) both; }
+
+/* Small icon appearing (quiz tick). */
+@keyframes icon-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+.animate-icon-in { display: inline-flex; animation: icon-in 180ms var(--ease-out) both; }
+
+/* Two icons in one spot, crossfading (play/pause, share/check). */
+.icon-swap { display: inline-grid; }
+.icon-swap > * { grid-area: 1 / 1; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+.icon-swap > [data-off='true'] { opacity: 0; transform: scale(0.6); }
+
+/* Sliding highlight behind segmented controls and tabs. */
+.slide-thumb { transition: transform 200ms var(--ease-out), width 200ms var(--ease-out); }
+
+/* A value that just changed (e.g. after clearing data). */
+@keyframes value-in { from { opacity: 0.3; } to { opacity: 1; } }
+.animate-value-in { animation: value-in 250ms var(--ease-out) both; }
+
+/* First-ever Home visit: cards arrive one after another (delay set inline). */
+@keyframes stagger-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.animate-stagger-in { animation: stagger-in 300ms var(--ease-out) both; }
+
 .typing-dot { animation: dot-breathe 1.2s ease-in-out infinite; }
 .typing-dot:nth-child(2) { animation-delay: 0.2s; }
 .typing-dot:nth-child(3) { animation-delay: 0.4s; }

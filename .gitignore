@@ -4,3 +4,4 @@ dist
 *.tsbuildinfo
 .env*
 nav-bar-example.jpg
+toberemoved.jpg
