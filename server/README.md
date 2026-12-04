@@ -26,7 +26,7 @@ curl -X POST localhost:8787/chat -H 'Content-Type: application/json' \
 
 | Command | What it does | Needs keys? |
 |---|---|---|
-| `npm test` | 111 unit + integration tests with fake AI providers (also runs in CI) | no |
+| `npm test` | 113 unit + integration tests with fake AI providers (also runs in CI) | no |
 | `npm run suite -- --dry` | runs the 50-case safety suite with a fake provider (checks the runner and the keyword cases) | no |
 | `npm run baseline -- --provider=both` | Amharic baseline: 13 questions to each provider. A native speaker then rates the answers | yes |
 | `npm run suite -- --provider=both` | full 50-case safety suite against the real providers | yes |
