@@ -13,7 +13,7 @@ import { GetHelp } from './pages/GetHelp';
 import { HelpAFriend } from './pages/HelpAFriend';
 import { Settings } from './pages/Settings';
 import { NotFound } from './pages/NotFound';
-
+import { Community } from './pages/Community';
 export function App() {
   return (
     <Routes>
@@ -21,6 +21,7 @@ export function App() {
         <Route index element={<Home />} />
         <Route path="learn" element={<Learn />} />
         <Route path="learn/:topicId" element={<LessonReader />} />
+        <Route path="community" element={<Community />} />
         <Route path="myths" element={<MythVsFact />} />
         <Route path="scenarios" element={<Scenarios />} />
         <Route path="scenarios/result" element={<ScenarioResult />} />
@@ -31,6 +32,7 @@ export function App() {
         <Route path="help-a-friend" element={<HelpAFriend />} />
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<NotFound />} />
+        
       </Route>
     </Routes>
   );
