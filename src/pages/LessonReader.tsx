@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
@@ -7,6 +8,31 @@ import { useCopy, useStore, useT } from '../store';
 import { estimateSeconds, formatTime, useSpeech } from '../speech';
 import { usePageTitle } from '../usePageTitle';
 import { NotFound } from './NotFound';
+
+async function shareLesson(title: string, url: string): Promise<void> {
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({
+        title: 'Selam',
+        text: title,
+        url,
+      });
+      return;
+    } catch {
+      // Fall back to Telegram if native sharing is unavailable or dismissed.
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    const telegramUrl =
+      'https://t.me/share/url?url=' +
+      encodeURIComponent(url) +
+      '&text=' +
+      encodeURIComponent(title);
+
+    window.open(telegramUrl, '_blank', 'noopener,noreferrer');
+  }
+}
 
 const copy = {
   en: {
@@ -20,6 +46,7 @@ const copy = {
     audioDone: 'Finished · Play again',
     audioUnavailable: 'Audio guide is not available in this language on this device yet.',
     audioToggle: 'Play or pause lesson audio',
+    share: 'Share lesson',
     simplify: 'Explain it simply',
     full: 'Show full lesson',
     quizTitle: (n: number) => `Quick check (${n} questions)`,
@@ -48,6 +75,7 @@ const copy = {
     audioDone: 'ተጠናቋል · እንደገና ያጫውቱ',
     audioUnavailable: 'በዚህ መሳሪያ ላይ የአማርኛ ድምጽ መመሪያ ገና የለም።',
     audioToggle: 'የትምህርቱን ድምጽ ያጫውቱ ወይም ያቁሙ',
+    share: 'ትምህርቱን ያጋሩ',
     simplify: 'በቀላሉ አብራራ',
     full: 'ሙሉውን ትምህርት አሳይ',
     quizTitle: (n: number) => `አጭር ፍተሻ (${n} ጥያቄዎች)`,
@@ -140,6 +168,19 @@ function LessonView({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
             <h1 className="text-balance text-headline-md text-on-surface md:text-headline-lg">{tr(lesson.title)}</h1>
             <p className="text-label-md text-secondary">{c.meta(tr(topic.title), topic.minutes)}</p>
           </header>
+
+          {/* Share lesson */}
+          <button
+            type="button"
+            onClick={() => {
+              const url = `${window.location.origin}/learn/${encodeURIComponent(topic.id)}`;
+              void shareLesson(tr(lesson.title), url);
+            }}
+            className={`${btn.soft} w-full`}
+          >
+            <Icon name="share" size={20} />
+            {c.share}
+          </button>
 
           {/* Audio guide */}
           <section aria-label={c.audioPlay} className="flex items-center gap-md rounded-lg border border-outline-variant bg-primary-container p-md md:p-lg">
