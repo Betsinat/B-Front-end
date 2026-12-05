@@ -580,7 +580,7 @@ One JSON line per request, **only** these fields:
 | Double send | disable send while waiting (already done) and ignore late replies after clear or unmount |
 | Offline | `navigator.onLine === false` → show the offline message right away, no request |
 | Get Help | read services from `shared/referrals.json` instead of the hard-coded list |
-| **Copy that becomes false** | Settings: *"Nothing here leaves your phone…"* → must say questions on Ask are sent to an AI service. Ask header: *"Private guide · No history saved"* → *"No history saved"* (still true) |
+| **Privacy disclosure** | Settings distinguishes on-device progress from questions sent to an AI provider. Ask shows the provider-processing notice before questions can be sent and does not promise provider confidentiality. |
 | PWA | the PDF says "offline-capable PWA", but the app has **no service worker yet**. Separate task (e.g. `vite-plugin-pwa`): lessons + Get Help must work offline. `/chat` must **never** be cached |
 | Read aloud | optional: reuse the existing speech player for replies |
 

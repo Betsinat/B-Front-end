@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
+import { QuickExitButton } from './QuickExit';
 import { useCopy } from '../store';
 import { useSpeech } from '../speech';
 
@@ -14,7 +15,7 @@ const NAV: { id: Section; to: string; icon: IconName }[] = [
 ];
 
 const copy = {
-  en: { home: 'Home', learn: 'Learn', ask: 'Ask', help: 'Get Help', settings: 'Settings & progress', settingsShort: 'Settings', nav: 'Main navigation', skip: 'Skip to content', tagline: 'A calm, private space to learn' },
+  en: { home: 'Home', learn: 'Learn', ask: 'Ask', help: 'Get Help', settings: 'Settings & progress', settingsShort: 'Settings', nav: 'Main navigation', skip: 'Skip to content', tagline: 'A calm, respectful space to learn' },
   am: { home: 'መነሻ', learn: 'ተማር', ask: 'ጠይቅ', help: 'እገዛ', settings: 'ቅንብሮችና እድገት', settingsShort: 'ቅንብሮች', nav: 'ዋና ማውጫ', skip: 'ወደ ይዘቱ ይዝለሉ', tagline: 'ለመማር የተረጋጋና የግል ቦታ' },
 };
 
@@ -111,14 +112,19 @@ export function AppShell() {
             <Icon name="tune" size={20} />
             <span className="hidden lg:inline">{t.settingsShort}</span>
           </NavLink>
+          <QuickExitButton listenForEscape={false} />
         </div>
       </header>
+
+      <div className="sticky top-0 z-40 flex h-[56px] items-center justify-end border-b border-outline-variant bg-surface-container-low px-lg md:hidden">
+        <QuickExitButton />
+      </div>
 
       <main
         id="main"
         ref={mainRef}
         tabIndex={-1}
-        className="flex w-full flex-1 flex-col outline-none"
+        className="flex w-full flex-1 flex-col outline-none [--header-h:56px] md:[--header-h:64px]"
         style={{ paddingBottom: 'calc(var(--bottom-nav-space) + env(safe-area-inset-bottom))' }}
       >
         <Outlet />

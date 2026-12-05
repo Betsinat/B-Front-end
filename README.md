@@ -1,6 +1,6 @@
 # Selam
 
-A private, bilingual (Amharic / English) web app about preventing gender-based violence and about women's rights in Ethiopia. It has lessons, myth-vs-fact cards, a self check-in, a "help a friend" guide, a verified help list, and **Ask**, an AI guide that answers questions safely.
+A bilingual (Amharic / English) web app about preventing gender-based violence and about women's rights in Ethiopia. It has lessons, myth-vs-fact cards, a self check-in, a "help a friend" guide, a help list, and **Ask**, an AI guide. Progress and preferences stay in the browser; questions sent through Ask go to the configured AI provider (Gemini or Groq). The app displays this disclosure before chat; don't include names or places.
 
 The project has two parts that run side by side:
 

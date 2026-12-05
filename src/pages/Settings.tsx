@@ -33,7 +33,9 @@ const copy = {
     yes: 'Yes, clear everything',
     cancel: 'Cancel',
     cleared: 'All local progress and preferences have been cleared from this device.',
-    privacy: 'Nothing here leaves your phone. There is no account and no history on a server.',
+    privacy: "Your progress and preferences stay on this device. Your question and up to six recent chat messages in Ask go to the configured AI provider (Gemini or Groq) to generate a reply. Review that provider's privacy terms; don't include names or places.",
+    exitHistory: 'Quick Exit replaces the current browser-history entry; it cannot erase earlier history or information already sent to a service.',
+    privateTab: 'Tip: Use a private tab for extra privacy. It may reduce what is saved in this browser on this device, but it does not hide activity from websites, network providers, or anyone monitoring the device.',
   },
   am: {
     back: 'መነሻ',
@@ -62,7 +64,9 @@ const copy = {
     yes: 'አዎ፣ ሁሉንም አጽዳ',
     cancel: 'ተው',
     cleared: 'ሁሉም የዚህ መሳሪያ መረጃና ምርጫዎች ጸድተዋል።',
-    privacy: 'እዚህ ያለው ምንም ነገር ከስልክዎ አይወጣም። መለያም ሆነ በአገልጋይ ላይ የሚቀመጥ ታሪክ የለም።',
+    privacy: 'የትምህርት እድገትዎና ምርጫዎችዎ በዚህ መሳሪያ ላይ ይቀመጣሉ። በ«ጠይቅ» የሚላኩት ጥያቄና እስከ 6 የቅርብ የውይይት መልዕክቶች መልስ ለማዘጋጀት ወደ የተዋቀረው AI አገልግሎት (Gemini ወይም Groq) ይላካሉ። የአገልግሎቱን የግላዊነት ደንቦች ያንብቡ፤ ስሞችን ወይም ቦታዎችን አያካትቱ።',
+    exitHistory: 'Quick Exit የአሁኑን የአሳሽ ታሪክ ግቤት ይተካል፤ ከዚያ በፊት የተመዘገቡ ገጾችን ወይም ወደ አገልግሎት የተላከ መረጃን ማጥፋት አይችልም።',
+    privateTab: 'ምክር፦ ለተጨማሪ ግላዊነት የግል (private) ትር ይጠቀሙ። በዚህ መሳሪያ ላይ በአሳሹ የሚቀመጠውን እንቅስቃሴ ሊቀንስ ይችላል፤ ነገር ግን ከድረ-ገጾች፣ ከኢንተርኔት አቅራቢዎች ወይም መሳሪያውን ከሚቆጣጠር ሰው እንቅስቃሴን አይሰውርም።',
   },
 };
 
@@ -132,6 +136,10 @@ export function Settings() {
       <TopBar start={<BackLink to="/" label={c.back} />} end={<LangSwitch />} />
       <Page>
         <PageHeader title={c.title} lead={c.privacy} />
+        <aside className="mb-lg rounded-md border border-outline-variant bg-surface-container-low p-md text-body-sm text-on-surface-variant">
+          <p>{c.exitHistory}</p>
+          <p className="mt-sm">{c.privateTab}</p>
+        </aside>
         <div className="grid gap-lg lg:grid-cols-2 lg:items-start lg:gap-xl">
           <section aria-labelledby="dash" className="flex flex-col gap-md rounded-lg border border-outline-variant bg-surface-container-lowest p-lg md:p-xl">
             <h2 id="dash" className="text-title-md text-on-surface">{c.dash}</h2>
