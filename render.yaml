@@ -1,3 +1,4 @@
+
 # Render Blueprint: New → Blueprint → pick this repo. Free plan, no cost.
 # CHECK against Render's current Blueprint docs before first use.
 services:
@@ -19,9 +20,8 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
-      # Set these in the Render dashboard (sync: false = never stored in the repo).
       - key: ALLOWED_ORIGINS
-        sync: false
+        value: https://b-front-end-lake.vercel.app
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
