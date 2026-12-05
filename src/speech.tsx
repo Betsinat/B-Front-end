@@ -6,15 +6,17 @@ import { useStore, type Lang } from './store';
  * One track plays at a time across the whole app, so the Learn list and the
  * lesson reader share the same play state.
  */
-type Track = { id: string; text: string; lang: Lang };
+type Track = { id: string; text: string; lang: Lang; audioUrl?: string };
 
 type SpeechState = {
   supported: boolean;
-  canSpeak: (lang: Lang) => boolean;
+  canSpeak: (lang: Lang, audioAvailable?: boolean) => boolean;
   activeId: string | null;
   playing: boolean;
   /** 0–1 progress through the active track. */
   progress: number;
+  duration: number | null;
+  failed: boolean;
   toggle: (track: Track) => void;
   stop: () => void;
 };
@@ -34,7 +36,11 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
   const trackRef = useRef<Track | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const modeRef = useRef<'audio' | 'speech' | null>(null);
   const offsetRef = useRef(0);
 
   useEffect(() => {
@@ -51,17 +57,24 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   );
 
   const canSpeak = useCallback(
-    (lang: Lang) => supported && (lang === 'en' ? voices.length === 0 || !!voiceFor('en') : !!voiceFor('am')),
+    (lang: Lang, audioAvailable = false) =>
+      (audioAvailable && typeof Audio !== 'undefined') ||
+      (supported && (lang === 'en' ? voices.length === 0 || !!voiceFor('en') : !!voiceFor('am'))),
     [supported, voices, voiceFor],
   );
 
   const stop = useCallback(() => {
     tokenRef.current++;
     clearTick();
+    audioRef.current?.pause();
+    audioRef.current = null;
+    modeRef.current = null;
     if (supported) window.speechSynthesis.cancel();
     setPlaying(false);
     setActiveId(null);
     setProgress(0);
+    setDuration(null);
+    setFailed(false);
     trackRef.current = null;
     offsetRef.current = 0;
   }, [supported]);
@@ -77,8 +90,11 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     (track: Track, offset: number) => {
       const synth = window.speechSynthesis;
       const token = ++tokenRef.current;
+      modeRef.current = 'speech';
       synth.cancel();
       clearTick();
+      setDuration(estimateSeconds(track.text, state.speed));
+      setFailed(false);
       const len = track.text.length;
       const u = new SpeechSynthesisUtterance(track.text.slice(offset));
       u.lang = track.lang === 'am' ? 'am-ET' : 'en-US';
@@ -130,40 +146,119 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     [state.speed, voiceFor],
   );
 
-  useEffect(() => () => clearTick(), []);
+  const playAudio = useCallback(
+    (track: Track) => {
+      if (!track.audioUrl) return;
+      const current = audioRef.current;
+      if (current && modeRef.current === 'audio' && trackRef.current?.id === track.id) {
+        void current.play().catch(() => current.onerror?.(new Event('error')));
+        return;
+      }
+
+      current?.pause();
+      const audio = new Audio(track.audioUrl);
+      audio.preload = 'none';
+      audio.playbackRate = state.speed;
+      audioRef.current = audio;
+      modeRef.current = 'audio';
+      audio.onloadedmetadata = () => {
+        if (audioRef.current === audio && Number.isFinite(audio.duration)) setDuration(audio.duration);
+      };
+      audio.ontimeupdate = () => {
+        if (audioRef.current === audio && audio.duration > 0) setProgress(audio.currentTime / audio.duration);
+      };
+      audio.onplay = () => {
+        if (audioRef.current === audio) setPlaying(true);
+      };
+      audio.onpause = () => {
+        if (audioRef.current === audio) setPlaying(false);
+      };
+      audio.onended = () => {
+        if (audioRef.current !== audio) return;
+        audioRef.current = null;
+        modeRef.current = null;
+        setPlaying(false);
+        setProgress(1);
+      };
+      audio.onerror = () => {
+        if (audioRef.current !== audio) return;
+        audioRef.current = null;
+        audio.pause();
+        if (canSpeak(track.lang)) {
+          speakFrom(track, 0);
+        } else {
+          modeRef.current = null;
+          setPlaying(false);
+          setFailed(true);
+        }
+      };
+      void audio.play().catch(() => audio.onerror?.(new Event('error')));
+    },
+    [canSpeak, speakFrom, state.speed],
+  );
+
+  useEffect(
+    () => () => {
+      clearTick();
+      audioRef.current?.pause();
+      if (supported) window.speechSynthesis.cancel();
+    },
+    [supported],
+  );
 
   const toggle = useCallback(
     (track: Track) => {
-      if (!supported) return;
+      if (!supported && !track.audioUrl) return;
       const same = trackRef.current?.id === track.id;
       if (same && playing) {
-        // Pause by cancelling and remembering the position; resume restarts there.
-        tokenRef.current++;
-        clearTick();
-        window.speechSynthesis.cancel();
+        if (modeRef.current === 'audio') {
+          audioRef.current?.pause();
+        } else {
+          // Pause by cancelling and remembering the position; resume restarts there.
+          tokenRef.current++;
+          clearTick();
+          window.speechSynthesis.cancel();
+        }
         setPlaying(false);
         return;
       }
       if (!same) {
+        audioRef.current?.pause();
+        audioRef.current = null;
+        if (supported) window.speechSynthesis.cancel();
+        tokenRef.current++;
+        clearTick();
         offsetRef.current = 0;
         setProgress(0);
+        setDuration(null);
       }
       const resumeAt = progress >= 1 ? 0 : offsetRef.current;
       if (progress >= 1) setProgress(0);
       trackRef.current = track;
       setActiveId(track.id);
       setPlaying(true);
+      setFailed(false);
+      if (track.audioUrl) {
+        playAudio(track);
+        return;
+      }
       speakFrom(track, resumeAt);
     },
-    [supported, playing, progress, speakFrom],
+    [supported, playing, progress, playAudio, speakFrom],
   );
 
   // Stop speech when the page unloads.
-  useEffect(() => () => { if (supported) window.speechSynthesis.cancel(); }, [supported]);
+  useEffect(
+    () => () => {
+      audioRef.current?.pause();
+      if (supported) window.speechSynthesis.cancel();
+    },
+    [supported],
+  );
 
   const value = useMemo(
-    () => ({ supported, canSpeak, activeId, playing, progress, toggle, stop }),
-    [supported, canSpeak, activeId, playing, progress, toggle, stop],
+    () => ({ supported, canSpeak, activeId, playing, progress, duration, failed, toggle, stop }),
+    [supported, canSpeak, activeId, playing, progress, duration, failed, toggle, stop],
   );
   return <SpeechContext.Provider value={value}>{children}</SpeechContext.Provider>;
 }

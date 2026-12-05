@@ -45,6 +45,7 @@ const copy = {
     audioPaused: 'Audio paused',
     audioDone: 'Finished · Play again',
     audioUnavailable: 'Audio guide is not available in this language on this device yet.',
+    audioFailed: 'Audio could not be played. Try again or use the text below.',
     audioToggle: 'Play or pause lesson audio',
     share: 'Share lesson',
     simplify: 'Explain it simply',
@@ -74,6 +75,7 @@ const copy = {
     audioPaused: 'ድምጹ ቆሟል',
     audioDone: 'ተጠናቋል · እንደገና ያጫውቱ',
     audioUnavailable: 'በዚህ መሳሪያ ላይ የአማርኛ ድምጽ መመሪያ ገና የለም።',
+    audioFailed: 'ድምጹን ማጫወት አልተቻለም። እንደገና ይሞክሩ ወይም ከታች ያለውን ጽሑፍ ያንብቡ።',
     audioToggle: 'የትምህርቱን ድምጽ ያጫውቱ ወይም ያቁሙ',
     share: 'ትምህርቱን ያጋሩ',
     simplify: 'በቀላሉ አብራራ',
@@ -136,6 +138,7 @@ function LessonView({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
   const { state, update } = useStore();
   const speech = useSpeech();
   const [simple, setSimple] = useState(false);
+  const [audioAvailable, setAudioAvailable] = useState(false);
   usePageTitle(tr(lesson.title));
 
   useEffect(() => {
@@ -143,13 +146,40 @@ function LessonView({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
   }, [topic.id, state.lastLesson, update]);
 
   const paragraphs = (simple ? lesson.simple : lesson.paragraphs)[state.lang];
-  const trackId = `lesson:${topic.id}`;
+  const audioUrl = `/audio/${topic.id}.${state.lang}.mp3`;
+  useEffect(() => {
+    let current = true;
+    setAudioAvailable(false);
+    fetch(audioUrl, { method: 'HEAD' })
+      .then((response) => {
+        if (!current) return;
+        if (!response.ok && response.status !== 404) {
+          console.warn(`Could not check lesson audio (${response.status}): ${audioUrl}`);
+        }
+        const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+        const isAudio = contentType.startsWith('audio/') || contentType === 'application/octet-stream';
+        if (response.ok && !isAudio) console.warn(`Lesson audio path did not return an audio file: ${audioUrl}`);
+        setAudioAvailable(response.ok && isAudio);
+      })
+      .catch((error: unknown) => {
+        if (!current) return;
+        console.warn(`Could not check lesson audio: ${audioUrl}`, error);
+        setAudioAvailable(false);
+      });
+    return () => {
+      current = false;
+    };
+  }, [audioUrl]);
+
+  const trackId = `lesson:${topic.id}:${state.lang}`;
   const active = speech.activeId === trackId;
   const text = [tr(lesson.title), ...lesson.paragraphs[state.lang]].join('. ');
-  const total = estimateSeconds(text, state.speed);
+  const total = (active && speech.duration) || estimateSeconds(text, state.speed);
   const progress = active ? speech.progress : 0;
-  const canPlay = speech.canSpeak(state.lang);
-  const status = !canPlay
+  const canPlay = speech.canSpeak(state.lang, audioAvailable);
+  const status = speech.failed
+    ? c.audioFailed
+    : !canPlay
     ? c.audioUnavailable
     : active && speech.playing
       ? c.audioPlaying
@@ -183,37 +213,38 @@ function LessonView({ topic, lesson }: { topic: Topic; lesson: Lesson }) {
           </button>
 
           {/* Audio guide */}
-          <section aria-label={c.audioPlay} className="flex items-center gap-md rounded-lg border border-outline-variant bg-primary-container p-md md:p-lg">
-            <button
-              type="button"
-              onClick={() => speech.toggle({ id: trackId, text, lang: state.lang })}
-              disabled={!canPlay}
-              aria-label={c.audioToggle}
-              aria-pressed={active && speech.playing}
-              className="pressable inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-on-primary-container disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <IconSwap on={active && speech.playing} off="play_arrow" onIcon="pause" size={24} filled />
-            </button>
-            <div className="flex min-w-0 flex-1 flex-col gap-xs">
-              <div className="flex items-center justify-between gap-sm">
-                <span className="text-label-lg text-on-primary-container" aria-live="polite">{status}</span>
-                {canPlay && (
+          {canPlay ? (
+            <section aria-label={c.audioPlay} className="flex items-center gap-md rounded-lg border border-outline-variant bg-primary-container p-md md:p-lg">
+              <button
+                type="button"
+                onClick={() => speech.toggle({ id: trackId, text, lang: state.lang, ...(audioAvailable ? { audioUrl } : {}) })}
+                aria-label={c.audioToggle}
+                aria-pressed={active && speech.playing}
+                className="pressable inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-on-primary-container"
+              >
+                <IconSwap on={active && speech.playing} off="play_arrow" onIcon="pause" size={24} filled />
+              </button>
+              <div className="flex min-w-0 flex-1 flex-col gap-xs">
+                <div className="flex items-center justify-between gap-sm">
+                  <span className="text-label-lg text-on-primary-container" aria-live="polite">{status}</span>
                   <span className="shrink-0 font-mono text-mono-sm tabular-nums text-on-primary-container">
                     {formatTime(progress * total)} / {formatTime(total)}
                   </span>
-                )}
+                </div>
+                <div
+                  className="h-2 w-full overflow-hidden rounded-full bg-surface-container-lowest"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progress * 100)}
+                >
+                  <div className="h-full origin-left rounded-full bg-primary transition-transform duration-surface-enter ease-surface-enter" style={{ transform: `scaleX(${progress})` }} />
+                </div>
               </div>
-              <div
-                className="h-2 w-full overflow-hidden rounded-full bg-surface-container-lowest"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(progress * 100)}
-              >
-                <div className="h-full origin-left rounded-full bg-primary transition-transform duration-surface-enter ease-surface-enter" style={{ transform: `scaleX(${progress})` }} />
-              </div>
-            </div>
-          </section>
+            </section>
+          ) : (
+            <p className="text-body-sm text-on-surface-variant" role="status">{c.audioUnavailable}</p>
+          )}
 
           <button
             type="button"

@@ -88,6 +88,18 @@ Open **http://localhost:5173** in your browser.
 
 In development the app finds the API at `http://localhost:8787` by itself. You don't need to configure anything.
 
+### Lesson audio
+
+The lesson reader uses an audio file from `public/audio/` when one exists, and otherwise falls back to a voice installed in the browser. Audio is requested only when the learner presses play; the app checks file availability without downloading or precaching the MP3.
+
+To generate Amharic and English MP3s for the first three lessons, create an Azure Speech resource, set `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` in your local terminal, then run this from the repo root:
+
+```powershell
+node scripts/generate-lesson-audio.mjs
+```
+
+The script uses Azure's documented Amharic voices (`am-ET-MekdesNeural`) and writes six mono MP3s to `public/audio/`. Have a fluent Amharic speaker review the generated audio before release. Never commit or share your Azure key.
+
 ---
 
 ## 5. Try it
