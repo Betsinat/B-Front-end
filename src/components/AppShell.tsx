@@ -16,15 +16,15 @@ const NAV: { id: Section; to: string; icon: IconName }[] = [
 
 const copy = {
   en: { home: 'Home', learn: 'Learn', ask: 'Ask', help: 'Get Help', settings: 'Settings & progress', settingsShort: 'Settings', nav: 'Main navigation', skip: 'Skip to content', tagline: 'A calm, respectful space to learn' },
-  am: { home: 'መነሻ', learn: 'ተማር', ask: 'ጠይቅ', help: 'እገዛ', settings: 'ቅንብሮችና እድገት', settingsShort: 'ቅንብሮች', nav: 'ዋና ማውጫ', skip: 'ወደ ይዘቱ ይዝለሉ', tagline: 'ለመማር የተረጋጋና የግል ቦታ' },
+  am: { home: 'መነሻ', learn: 'ተማር', ask: 'ጠይቅ', help: 'እገዛ', settings: 'ቅንብሮችና እድገት', settingsShort: 'ቅንብሮች', nav: 'ዋና ማውጫ', skip: 'ወደ ይዘቱ ይዝለሉ', tagline: 'የተረጋጋና አክብሮት ያለው የመማሪያ ቦታ' },
 };
 
 /** Which nav item a route belongs to (detail screens light up their parent). */
 export function sectionFor(pathname: string): Section | null {
   if (pathname.startsWith('/settings')) return null;
-  if (pathname.startsWith('/learn') || pathname.startsWith('/myths')) return 'learn';
-  if (pathname.startsWith('/ask') || pathname.startsWith('/scenarios')) return 'ask';
-  if (pathname.startsWith('/get-help')) return 'help';
+  if (pathname.startsWith('/learn') || pathname.startsWith('/myths') || pathname.startsWith('/scenarios')) return 'learn';
+  if (pathname.startsWith('/ask')) return 'ask';
+  if (pathname.startsWith('/get-help') || pathname.startsWith('/help-a-friend')) return 'help';
   return 'home';
 }
 
