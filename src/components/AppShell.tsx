@@ -5,7 +5,7 @@ import { Icon, type IconName } from './Icon';
 import { useCopy } from '../store';
 import { useSpeech } from '../speech';
 
-type Section = 'home' | 'learn' | 'ask' | 'help' | 'community';
+type Section = 'home' | 'learn' | 'community' | 'ask' | 'help';
 
 const NAV: { id: Section; to: string; icon: IconName }[] = [
   { id: 'home', to: '/', icon: 'home' },
@@ -26,7 +26,7 @@ const copy = {
     settingsShort: 'Settings',
     nav: 'Main navigation',
     skip: 'Skip to content',
-    tagline: 'A calm, private space to learn',
+    tagline: 'A calm, respectful space to learn',
   },
   am: {
     home: 'መነሻ',
@@ -38,7 +38,7 @@ const copy = {
     settingsShort: 'ቅንብሮች',
     nav: 'ዋና ማውጫ',
     skip: 'ወደ ይዘቱ ይዝለሉ',
-    tagline: 'ለመማር የተረጋጋና የግል ቦታ',
+    tagline: 'የተረጋጋና አክብሮት ያለው የመማሪያ ቦታ',
   },
 };
 
@@ -46,9 +46,24 @@ const copy = {
 export function sectionFor(pathname: string): Section | null {
   if (pathname.startsWith('/settings')) return null;
   if (pathname.startsWith('/community')) return 'community';
-  if (pathname.startsWith('/learn') || pathname.startsWith('/myths')) return 'learn';
-  if (pathname.startsWith('/ask') || pathname.startsWith('/scenarios')) return 'ask';
-  if (pathname.startsWith('/get-help')) return 'help';
+
+  if (
+    pathname.startsWith('/learn') ||
+    pathname.startsWith('/myths') ||
+    pathname.startsWith('/scenarios')
+  ) {
+    return 'learn';
+  }
+
+  if (pathname.startsWith('/ask')) return 'ask';
+
+  if (
+    pathname.startsWith('/get-help') ||
+    pathname.startsWith('/help-a-friend')
+  ) {
+    return 'help';
+  }
+
   return 'home';
 }
 
@@ -62,9 +77,12 @@ function Brand() {
         <path d="M16 7l9 9-9 9-9-9z" fill="none" stroke="#D9A143" strokeWidth="2.5" />
         <path d="M16 12.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="#FAF7F2" />
       </svg>
+
       <span className="flex flex-col">
         <span className="text-title-lg leading-tight text-on-surface">ሰላም Selam</span>
-        <span className="hidden text-label-md text-on-surface-variant xl:block">{t.tagline}</span>
+        <span className="hidden text-label-md text-on-surface-variant xl:block">
+          {t.tagline}
+        </span>
       </span>
     </Link>
   );
@@ -100,7 +118,7 @@ export function AppShell() {
         {t.skip}
       </a>
 
-      {/* Site header (tablet and desktop). */}
+      {/* Site header (tablet and desktop): a full-width top bar like a regular website. */}
       <header className="sticky top-0 z-30 hidden h-[var(--header-h)] w-full border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur-sm md:block">
         <div className="mx-auto flex h-full w-full max-w-[1200px] items-center gap-lg px-xl">
           <Brand />
@@ -157,31 +175,29 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      {/* Bottom navigation (phones). */}
+      {/* Bottom navigation (phones): a floating pill, in the style of Telegram's tab bar. */}
       <nav
         aria-label={t.nav}
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-sm md:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-lg md:hidden"
         style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}
       >
-        <ul className="pointer-events-auto mx-auto grid h-[64px] max-w-[460px] grid-cols-5 gap-[2px] rounded-full border border-outline-variant/70 bg-surface-container-lowest/85 p-[5px] shadow-[0_8px_28px_-6px_rgb(29_27_25/0.25),0_2px_6px_rgb(29_27_25/0.08)] backdrop-blur-md supports-[backdrop-filter]:bg-surface-container-lowest/75">
+        <ul className="pointer-events-auto mx-auto grid h-[64px] max-w-[420px] grid-cols-5 gap-xs rounded-full border border-outline-variant/70 bg-surface-container-lowest/85 p-[5px] shadow-[0_8px_28px_-6px_rgb(29_27_25/0.25),0_2px_6px_rgb(29_27_25/0.08)] backdrop-blur-md supports-[backdrop-filter]:bg-surface-container-lowest/75">
           {NAV.map((item) => {
             const isActive = active === item.id;
 
             return (
-              <li key={item.id} className="flex min-w-0">
+              <li key={item.id} className="flex">
                 <NavLink
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`pressable flex min-w-0 flex-1 flex-col items-center justify-center gap-[2px] rounded-full text-label-md transition-colors duration-state-change ${
+                  className={`pressable flex flex-1 flex-col items-center justify-center gap-[2px] rounded-full text-label-md transition-colors duration-state-change ${
                     isActive
                       ? 'bg-primary-container text-on-primary-container'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
-                  <Icon name={item.icon} size={22} filled={isActive} />
-                  <span className="whitespace-nowrap text-[10px] leading-none">
-                    {t[item.id]}
-                  </span>
+                  <Icon name={item.icon} size={24} filled={isActive} />
+                  <span className="whitespace-nowrap leading-none">{t[item.id]}</span>
                 </NavLink>
               </li>
             );

@@ -62,7 +62,7 @@ const copy = {
     soonBody: 'We are writing this lesson with local counselors so it is accurate and kind. In the meantime, these may help:',
     soonLesson: 'Read: Healthy relationships',
     soonMyths: 'Myth vs Fact cards',
-    soonAsk: 'Ask a private question',
+    soonAsk: 'Ask a question',
   },
   am: {
     back: 'ተማር',
@@ -91,7 +91,7 @@ const copy = {
     soonBody: 'ይህን ትምህርት ትክክለኛና ደግ እንዲሆን ከአካባቢ አማካሪዎች ጋር እያዘጋጀነው ነው። እስከዚያው እነዚህ ሊረዱዎት ይችላሉ፡',
     soonLesson: 'ያንብቡ፡ ጤናማ ግንኙነቶች',
     soonMyths: 'ተረት እና እውነት ካርዶች',
-    soonAsk: 'በሚስጥር ጥያቄ ይጠይቁ',
+    soonAsk: 'ጥያቄ ይጠይቁ',
   },
 };
 
