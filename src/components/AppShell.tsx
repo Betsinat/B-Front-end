@@ -22,9 +22,9 @@ const copy = {
 /** Which nav item a route belongs to (detail screens light up their parent). */
 export function sectionFor(pathname: string): Section | null {
   if (pathname.startsWith('/settings')) return null;
-  if (pathname.startsWith('/learn') || pathname.startsWith('/myths')) return 'learn';
-  if (pathname.startsWith('/ask') || pathname.startsWith('/scenarios')) return 'ask';
-  if (pathname.startsWith('/get-help')) return 'help';
+  if (pathname.startsWith('/learn') || pathname.startsWith('/myths') || pathname.startsWith('/scenarios')) return 'learn';
+  if (pathname.startsWith('/ask')) return 'ask';
+  if (pathname.startsWith('/get-help') || pathname.startsWith('/help-a-friend')) return 'help';
   return 'home';
 }
 
