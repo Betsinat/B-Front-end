@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
@@ -23,8 +24,8 @@ const copy = {
     readListen: 'Read or listen',
     checkinTitle: 'Check in with yourself',
     checkinDesc: 'Private reflection on how your relationships feel',
-    scenarioTitle: 'What would you do?',
-    scenarioDesc: 'Practice real-life stories with zero judgment',
+    scenarioTitle: 'Explore real-life scenarios',
+    scenarioDesc: 'Explore different situations, choose how to respond, and discover what each response can teach us.',
     friendTitle: 'Help a friend',
     friendDesc: 'How to listen safely and share trusted support',
     firstRunHistory: 'Quick Exit replaces the current browser-history entry; it cannot erase earlier history or information already sent to a service.',
@@ -47,8 +48,8 @@ const copy = {
     readListen: 'ያንብቡ ወይም ያዳምጡ',
     checkinTitle: 'ራስዎን ይፈትሹ',
     checkinDesc: 'ግንኙነትዎ እንዴት እንደሚሰማ በሚስጥር ያስቡ',
-    scenarioTitle: 'እርስዎ ቢሆኑ ምን ያደርጋሉ?',
-    scenarioDesc: 'ያለ ፍርድ እውነተኛ ታሪኮችን ይለማመዱ',
+    scenarioTitle: 'እውነተኛ ሁኔታዎችን ይመርምሩ',
+    scenarioDesc: 'የተለያዩ ሁኔታዎችን ይመልከቱ፣ ምላሽ ይምረጡ፣ ከእያንዳንዱም ይማሩ።',
     friendTitle: 'ጓደኛን ይርዱ',
     friendDesc: 'በደህንነት እንዴት ማዳመጥ እና እገዛ ማካፈል እንደሚቻል',
     firstRunHistory: 'Quick Exit የአሁኑን የአሳሽ ታሪክ ግቤት ይተካል፤ ከዚያ በፊት የተመዘገቡ ገጾችን ወይም ወደ አገልግሎት የተላከ መረጃን ማጥፋት አይችልም።',
@@ -62,12 +63,15 @@ export function Home() {
   const tr = useT();
   const { state, update } = useStore();
   usePageTitle(c.title);
+
   // First visit on this device: cards arrive one after another, just this once.
   const [firstVisit] = useState(() => !state.homeIntroSeen);
   const [intro] = useState(() => !state.homeIntroSeen && window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
+
   useEffect(() => {
     if (!state.homeIntroSeen) update({ homeIntroSeen: true });
   }, [state.homeIntroSeen, update]);
+
   const stagger = (i: number) =>
     intro ? { className: 'animate-stagger-in', style: { animationDelay: `${i * 50}ms` } } : { className: '', style: undefined };
 
@@ -151,9 +155,36 @@ export function Home() {
           </div>
 
           <div className="flex flex-col gap-md">
-            <div {...stagger(3)}><ActionCard to="/check-in" icon="self_improvement" tileClass="bg-primary-container text-on-primary-container" title={c.checkinTitle} description={c.checkinDesc} /></div>
-            <div {...stagger(4)}><ActionCard to="/scenarios" icon="forum" tileClass="bg-secondary-container text-on-secondary-container" title={c.scenarioTitle} description={c.scenarioDesc} /></div>
-            <div {...stagger(5)}><ActionCard to="/help-a-friend" icon="diversity_3" tileClass="bg-tertiary-container text-on-tertiary-container" title={c.friendTitle} description={c.friendDesc} /></div>
+            <div {...stagger(3)}>
+              <ActionCard
+                to="/check-in"
+                icon="self_improvement"
+                tileClass="bg-primary-container text-on-primary-container"
+                title={c.checkinTitle}
+                description={c.checkinDesc}
+              />
+            </div>
+
+            {/* Explore the interactive scenario collection */}
+            <div {...stagger(4)}>
+              <ActionCard
+                to="/scenarios"
+                icon="forum"
+                tileClass="bg-secondary-container text-on-secondary-container"
+                title={c.scenarioTitle}
+                description={c.scenarioDesc}
+              />
+            </div>
+
+            <div {...stagger(5)}>
+              <ActionCard
+                to="/help-a-friend"
+                icon="diversity_3"
+                tileClass="bg-tertiary-container text-on-tertiary-container"
+                title={c.friendTitle}
+                description={c.friendDesc}
+              />
+            </div>
           </div>
         </div>
       </Page>
