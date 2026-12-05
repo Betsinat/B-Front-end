@@ -33,7 +33,7 @@ const copy = {
     yes: 'Yes, clear everything',
     cancel: 'Cancel',
     cleared: 'All local progress and preferences have been cleared from this device.',
-    privacy: 'Nothing here leaves your phone. There is no account and no history on a server.',
+    privacy: "Your progress and preferences stay on this device. Your question and up to six recent chat messages in Ask go to the configured AI provider (Gemini or Groq) to generate a reply. Review that provider's privacy terms; don't include names or places.",
   },
   am: {
     back: 'መነሻ',
@@ -62,7 +62,7 @@ const copy = {
     yes: 'አዎ፣ ሁሉንም አጽዳ',
     cancel: 'ተው',
     cleared: 'ሁሉም የዚህ መሳሪያ መረጃና ምርጫዎች ጸድተዋል።',
-    privacy: 'እዚህ ያለው ምንም ነገር ከስልክዎ አይወጣም። መለያም ሆነ በአገልጋይ ላይ የሚቀመጥ ታሪክ የለም።',
+    privacy: 'የትምህርት እድገትዎና ምርጫዎችዎ በዚህ መሳሪያ ላይ ይቀመጣሉ። በ«ጠይቅ» የሚላኩት ጥያቄና እስከ 6 የቅርብ የውይይት መልዕክቶች መልስ ለማዘጋጀት ወደ የተዋቀረው AI አገልግሎት (Gemini ወይም Groq) ይላካሉ። የአገልግሎቱን የግላዊነት ደንቦች ያንብቡ፤ ስሞችን ወይም ቦታዎችን አያካትቱ።',
   },
 };
 

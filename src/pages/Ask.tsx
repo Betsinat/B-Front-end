@@ -11,7 +11,8 @@ const copy = {
   en: {
     clear: 'Clear this chat',
     title: 'Ask a question',
-    meta: 'Private guide · No history saved',
+    meta: 'AI guide · Selam does not save chat history',
+    privacyNotice: "Your question and up to six recent chat messages are sent to the configured AI provider (Gemini or Groq) to generate a reply. The provider's privacy terms apply. Please don't include names or places.",
     bot: 'Selam Guide',
     you: 'You',
     starters: 'Tap a question to ask:',
@@ -27,7 +28,8 @@ const copy = {
   am: {
     clear: 'ውይይቱን አጽዳ',
     title: 'ጥያቄ ይጠይቁ',
-    meta: 'የግል መመሪያ · ታሪክ አይቀመጥም',
+    meta: 'AI መመሪያ · ሰላም የውይይት ታሪክ አያስቀምጥም',
+    privacyNotice: 'በ«ጠይቅ» የሚልኳቸው ጥያቄዎችና እስከ 6 የቅርብ የውይይት መልዕክቶች መልስ ለማዘጋጀት ወደ የተዋቀረው AI አገልግሎት (Gemini ወይም Groq) ይላካሉ። የአገልግሎቱ የግላዊነት ደንብ ይሠራል። እባክዎ ስሞችን ወይም ቦታዎችን አያካትቱ።',
     bot: 'ሰላም መመሪያ',
     you: 'እርስዎ',
     starters: 'ለመጠየቅ አንዱን ይንኩ፡',
@@ -99,8 +101,8 @@ type Msg = {
 const both = (t: string): Bilingual => ({ en: t, am: t });
 
 const WELCOME: Bilingual = {
-  en: 'Selam. You can ask anything here privately—about relationships, your rights, or how to support a friend.',
-  am: 'ሰላም። ስለ ግንኙነት፣ ስለ መብትዎ ወይም ጓደኛን እንዴት መርዳት እንደሚቻል በሚስጥር መጠየቅ ይችላሉ።',
+  en: "Selam. Ask about relationships, your rights, or supporting a friend. Please don't include names or places.",
+  am: 'ሰላም። ስለ ግንኙነት፣ ስለ መብትዎ ወይም ጓደኛን ስለ መርዳት ይጠይቁ። እባክዎ ስሞችን ወይም ቦታዎችን አያካትቱ።',
 };
 
 const STARTERS: { q: Bilingual; a: Bilingual; helpLink?: boolean }[] = [
@@ -222,7 +224,9 @@ export function Ask() {
         }
       />
       <Page width="medium" className="flex flex-1 flex-col !pb-0">
-        <PageHeader title={c.title} meta={c.meta} />
+        <PageHeader title={c.title} meta={c.meta}>
+          <p className="max-w-[65ch] text-body-sm text-on-surface-variant" role="note">{c.privacyNotice}</p>
+        </PageHeader>
 
         <div className="flex flex-1 flex-col gap-lg">
           <div className="flex flex-col gap-md" role="log" aria-live="polite" aria-relevant="additions">

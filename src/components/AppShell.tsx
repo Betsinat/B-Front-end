@@ -14,7 +14,7 @@ const NAV: { id: Section; to: string; icon: IconName }[] = [
 ];
 
 const copy = {
-  en: { home: 'Home', learn: 'Learn', ask: 'Ask', help: 'Get Help', settings: 'Settings & progress', settingsShort: 'Settings', nav: 'Main navigation', skip: 'Skip to content', tagline: 'A calm, private space to learn' },
+  en: { home: 'Home', learn: 'Learn', ask: 'Ask', help: 'Get Help', settings: 'Settings & progress', settingsShort: 'Settings', nav: 'Main navigation', skip: 'Skip to content', tagline: 'A calm, respectful space to learn' },
   am: { home: 'መነሻ', learn: 'ተማር', ask: 'ጠይቅ', help: 'እገዛ', settings: 'ቅንብሮችና እድገት', settingsShort: 'ቅንብሮች', nav: 'ዋና ማውጫ', skip: 'ወደ ይዘቱ ይዝለሉ', tagline: 'ለመማር የተረጋጋና የግል ቦታ' },
 };
 
