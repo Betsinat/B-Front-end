@@ -1,6 +1,7 @@
 // Generates src/components/icons.ts from @material-symbols/svg-400 (outlined).
 // Inline SVG paths keep the bundle tiny vs. the 4MB variable icon font.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 const names = `eco tune play_arrow pause self_improvement forum diversity_3 chevron_right chevron_left home menu_book
 support_agent arrow_back arrow_forward handshake verified_user balance shield lock volunteer_activism groups text_fields
 lightbulb favorite share autorenew close send chat delete_sweep spa call visibility check_circle do_not_disturb_on verified
@@ -16,4 +17,103 @@ out += '} as const;\nexport type IconName = keyof typeof icons;\n';
 
 writeFileSync('src/components/icons.ts', out);
 console.log('icons:', names.length);
+
+const iconColors = {
+  background: [244, 244, 239, 255],
+  book: [50, 73, 91, 255],
+};
+
+function paintRect(pixels, size, x, y, width, height, color) {
+  const left = Math.max(0, Math.floor(x * size));
+  const top = Math.max(0, Math.floor(y * size));
+  const right = Math.min(size, Math.ceil((x + width) * size));
+  const bottom = Math.min(size, Math.ceil((y + height) * size));
+  for (let py = top; py < bottom; py++) {
+    for (let px = left; px < right; px++) {
+      pixels.set(color, (py * size + px) * 4);
+    }
+  }
+}
+
+function paintPolygon(pixels, size, points, color) {
+  const scaled = points.map(([x, y]) => [x * size, y * size]);
+  const minX = Math.max(0, Math.floor(Math.min(...scaled.map(([x]) => x))));
+  const maxX = Math.min(size, Math.ceil(Math.max(...scaled.map(([x]) => x))));
+  const minY = Math.max(0, Math.floor(Math.min(...scaled.map(([, y]) => y))));
+  const maxY = Math.min(size, Math.ceil(Math.max(...scaled.map(([, y]) => y))));
+
+  for (let py = minY; py < maxY; py++) {
+    for (let px = minX; px < maxX; px++) {
+      const x = px + 0.5;
+      const y = py + 0.5;
+      let inside = false;
+      for (let i = 0, j = scaled.length - 1; i < scaled.length; j = i++) {
+        const [xi, yi] = scaled[i];
+        const [xj, yj] = scaled[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      if (inside) pixels.set(color, (py * size + px) * 4);
+    }
+  }
+}
+
+function pngChunk(type, data) {
+  const name = Buffer.from(type, 'ascii');
+  const contents = Buffer.concat([name, data]);
+  let crc = 0xffffffff;
+  for (const byte of contents) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  const checksum = Buffer.alloc(4);
+  checksum.writeUInt32BE((crc ^ 0xffffffff) >>> 0);
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  return Buffer.concat([length, contents, checksum]);
+}
+
+function makePng(size) {
+  const pixels = Buffer.alloc(size * size * 4);
+  for (let offset = 0; offset < pixels.length; offset += 4) {
+    pixels.set(iconColors.background, offset);
+  }
+
+  paintPolygon(pixels, size, [[0.22, 0.31], [0.46, 0.37], [0.5, 0.4], [0.5, 0.74], [0.22, 0.63]], iconColors.book);
+  paintPolygon(pixels, size, [[0.5, 0.4], [0.54, 0.37], [0.78, 0.31], [0.78, 0.63], [0.5, 0.74]], iconColors.book);
+  paintRect(pixels, size, 0.495, 0.4, 0.01, 0.33, iconColors.background);
+  for (const [y, start] of [[0.45, 0.29], [0.54, 0.34], [0.62, 0.39]]) {
+    paintRect(pixels, size, start, y, 0.46 - start, 0.014, iconColors.background);
+    paintRect(pixels, size, 0.54, y, 0.46 - start, 0.014, iconColors.background);
+  }
+
+  const scanlines = Buffer.alloc(size * (size * 4 + 1));
+  for (let y = 0; y < size; y++) {
+    const row = y * (size * 4 + 1);
+    scanlines[row] = 0;
+    pixels.copy(scanlines, row + 1, y * size * 4, (y + 1) * size * 4);
+  }
+
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header[8] = 8;
+  header[9] = 6;
+
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    pngChunk('IHDR', header),
+    pngChunk('IDAT', deflateSync(scanlines)),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+mkdirSync('public/icons', { recursive: true });
+for (const [size, file] of [
+  [192, 'learning-192.png'],
+  [512, 'learning-512.png'],
+  [512, 'learning-maskable-512.png'],
+]) {
+  writeFileSync(`public/icons/${file}`, makePng(size));
+}
+console.log('PWA icons: public/icons');
 
