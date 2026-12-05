@@ -15,7 +15,7 @@ Myth: Jealousy and checking a partner's phone are proof of deep love. Fact: Heal
 
 Myth: Only women can help prevent gender-based harm in the community. Fact: Men, boys, elders, and iddir leaders play a vital role by modeling respect, speaking up calmly, and supporting safety for everyone.
 
-Myth: Online harassment is harmless because it only happens on a screen. Fact: Sharing private photos or threatening someone online causes real harm and is a punishable offense under Ethiopian law (Computer Crime Proclamation).
+Myth: Online harassment is harmless because it only happens on a screen. Fact: Sharing private photos or threatening someone online causes real harm. Whether a particular act is illegal depends on the circumstances; a qualified local legal service can explain available options.
 
 ## am
 ተረት፡ በባልና ሚስት መካከል የሚሆነው ነገር የግል ነውና መነጋገር የለበትም። እውነታ፡ ቤት ውስጥ ያለ ደህንነትና ክብር በኢትዮጵያ ህግ የተጠበቀ ነው። ዝምታ እርዳታ የሚያስፈልጋቸውን ሰዎች ያገላል።
@@ -24,4 +24,4 @@ Myth: Online harassment is harmless because it only happens on a screen. Fact: S
 
 ተረት፡ ጾታዊ ጥቃትን መከላከል የሴቶች ብቻ ኃላፊነት ነው። እውነታ፡ ወንዶች፣ ወጣቶች፣ ሽማግሌዎችና የእድር መሪዎች መከባበርን በማሳየት ወሳኝ ሚና ይጫወታሉ።
 
-ተረት፡ በበይነመረብ ላይ የሚደርስ ትንኮሳ ጉዳት የለውም። እውነታ፡ የግል ፎቶዎችን ያለ ፈቃድ ማጋራት ወይም ማስፈራራት በኢትዮጵያ ህግ (የኮምፒውተር ወንጀል አዋጅ) የሚያስቀጣ ተግባር ነው።
+ተረት፡ በበይነመረብ ላይ የሚደርስ ትንኮሳ ጉዳት የለውም። እውነታ፡ የግል ፎቶዎችን ያለ ፈቃድ ማጋራት ወይም ማስፈራራት እውነተኛ ጉዳት ያደርሳል። አንድ ተግባር ሕገወጥ መሆኑ በሁኔታው ላይ ይመሰረታል፤ ብቁ የአካባቢ የሕግ አገልግሎት ያሉ አማራጮችን ሊያብራራ ይችላል።
