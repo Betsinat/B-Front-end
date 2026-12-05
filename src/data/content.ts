@@ -1,5 +1,13 @@
 import type { Bilingual } from '../store';
 import type { IconName } from '../components/Icon';
+import healthyRelationships from './lessons/healthy-relationships';
+import whatIsGbv from './lessons/what-is-gbv';
+import consent from './lessons/consent';
+import yourRights from './lessons/your-rights';
+import harmfulPractices from './lessons/harmful-practices';
+import onlineSafety from './lessons/online-safety';
+import supportingOthers from './lessons/supporting-others';
+import menAndBoys from './lessons/men-and-boys';
 
 export type Tone = 'primary' | 'secondary' | 'tertiary';
 
@@ -25,72 +33,15 @@ export type Topic = {
   lesson?: Lesson;
 };
 
-const healthyRelationships: Lesson = {
-  title: { en: 'Listening with dignity', am: 'በክብር ማዳመጥ' },
-  paragraphs: {
-    en: [
-      'In a healthy relationship, both people feel safe to speak openly, share decisions about money and family, and stay connected with friends and relatives.',
-      'Disagreements happen in every home. Respect means working through them calmly—without fear, insults, or controlling who someone sees or talks to.',
-      'When one person regularly decides everything alone or isolates the other from loved ones, that is a sign of harm, not care.',
-    ],
-    am: [
-      'በጤናማ ግንኙነት ውስጥ ሁለቱም ሰዎች በነፃነት ለመናገር፣ ስለ ገንዘብና ቤተሰብ አብረው ለመወሰን እና ከዘመድ ጋር ለመገናኘት ደህንነት ይሰማቸዋል።',
-      'በሁሉም ቤት ውስጥ አለመግባባት ይከሰታል። መከባበር ማለት ያለ ፍርሃት፣ ያለ ስድብ እና ያለ ቁጥጥር በሰላም መነጋገር ነው።',
-      'አንዱ ወገን ብቻውን ሁሉንም ነገር ሲወስን ወይም ሌላውን ከሚወዳቸው ሰዎች ሲለይ፣ ይህ የእንክብካቤ ሳይሆን የጉዳት ምልክት ነው።',
-    ],
-  },
-  simple: {
-    en: [
-      'Healthy love feels safe. Both people can talk freely and see their family and friends.',
-      'Everyone disagrees sometimes. Respect means talking calmly without fear or harsh words.',
-      'If one person controls everything or blocks you from loved ones, that is not care.',
-    ],
-    am: [
-      'ጤናማ ፍቅር ደህንነት ይሰማዋል። ሁለቱም በነፃነት መነጋገርና ቤተሰብና ጓደኞቻቸውን ማየት ይችላሉ።',
-      'ሁሉም ሰው አንዳንዴ አይስማማም። መከባበር ያለ ፍርሃትና ያለ ክፉ ቃል በእርጋታ መነጋገር ነው።',
-      'አንዱ ሁሉንም ነገር ከተቆጣጠረ ወይም ከሚወዷቸው ሰዎች ከከለከለዎት፣ ያ እንክብካቤ አይደለም።',
-    ],
-  },
-  quiz: [
-    {
-      q: { en: 'What is a sign of a healthy relationship?', am: 'የጤናማ ግንኙነት ምልክት ምንድነው?' },
-      options: [
-        { text: { en: 'Both partners listen and feel safe to disagree', am: 'ሁለቱም ይደማመጣሉ፣ ሀሳብ ለመለያየትም ደህንነት ይሰማቸዋል' }, ok: true },
-        { text: { en: "One partner checks the other's phone to show care", am: 'አንዱ እንክብካቤ ለማሳየት የሌላውን ስልክ ይፈትሻል' }, ok: false },
-      ],
-      note: { en: 'Trust and open listening keep both people safe and respected.', am: 'መተማመንና ግልጽ ማዳመጥ ሁለቱንም በደህንነትና በክብር ያቆያቸዋል።' },
-    },
-    {
-      q: { en: 'How should major family decisions be made?', am: 'ትልልቅ የቤተሰብ ውሳኔዎች እንዴት መወሰን አለባቸው?' },
-      options: [
-        { text: { en: 'By talking together and hearing both views', am: 'አብሮ በመነጋገርና የሁለቱንም ሀሳብ በመስማት' }, ok: true },
-        { text: { en: 'By one person deciding without asking', am: 'አንዱ ሳይጠይቅ ብቻውን በመወሰን' }, ok: false },
-      ],
-      note: { en: 'Shared decisions build fairness and peace in the home.', am: 'የጋራ ውሳኔ በቤት ውስጥ ፍትሐዊነትንና ሰላምን ይገነባል።' },
-    },
-    {
-      q: { en: 'If a friend is being isolated from family, what helps first?', am: 'ጓደኛዎ ከቤተሰቧ እየተገለለች ከሆነ መጀመሪያ ምን ይረዳል?' },
-      options: [
-        { text: { en: 'Listening calmly without judging them', am: 'ሳይፈርዱ በእርጋታ ማዳመጥ' }, ok: true },
-        { text: { en: 'Blaming them for staying', am: 'በመቆየቷ መውቀስ' }, ok: false },
-      ],
-      note: {
-        en: 'Kind, patient listening helps a friend feel safe enough to seek support.',
-        am: 'ደግና ትዕግስት ያለው ማዳመጥ ጓደኛዎ እገዛ ለመጠየቅ ደህንነት እንዲሰማት ይረዳል።',
-      },
-    },
-  ],
-};
-
 export const TOPICS: Topic[] = [
-  { id: 'what-is-gbv', icon: 'menu_book', tone: 'primary', minutes: 4, title: { en: 'What is GBV', am: 'ጾታዊ ጥቃት ምንድነው?' } },
+  { id: 'what-is-gbv', icon: 'menu_book', tone: 'primary', minutes: 4, title: { en: 'What is GBV', am: 'ጾታዊ ጥቃት ምንድነው?' }, lesson: whatIsGbv },
   { id: 'healthy-relationships', icon: 'handshake', tone: 'primary', minutes: 5, title: { en: 'Healthy relationships', am: 'ጤናማ ግንኙነቶች' }, lesson: healthyRelationships },
-  { id: 'consent', icon: 'verified_user', tone: 'primary', minutes: 3, title: { en: 'Consent', am: 'ፈቃደኝነት' } },
-  { id: 'your-rights', icon: 'balance', tone: 'secondary', minutes: 6, title: { en: 'Your rights', am: 'መብቶችዎ' } },
-  { id: 'harmful-practices', icon: 'shield', tone: 'secondary', minutes: 5, title: { en: 'Harmful practices', am: 'ጎጂ ልማዶች' } },
-  { id: 'online-safety', icon: 'lock', tone: 'tertiary', minutes: 4, title: { en: 'Online safety', am: 'የበይነመረብ ደህንነት' } },
-  { id: 'supporting-others', icon: 'volunteer_activism', tone: 'primary', minutes: 4, title: { en: 'Supporting others', am: 'ሌሎችን መርዳት' } },
-  { id: 'men-and-boys', icon: 'groups', tone: 'tertiary', minutes: 5, title: { en: 'For men and boys', am: 'ለወንዶችና ልጆች' } },
+  { id: 'consent', icon: 'verified_user', tone: 'primary', minutes: 3, title: { en: 'Consent', am: 'ፈቃደኝነት' }, lesson: consent },
+  { id: 'your-rights', icon: 'balance', tone: 'secondary', minutes: 6, title: { en: 'Your rights', am: 'መብቶችዎ' }, lesson: yourRights },
+  { id: 'harmful-practices', icon: 'shield', tone: 'secondary', minutes: 5, title: { en: 'Harmful practices', am: 'ጎጂ ልማዶች' }, lesson: harmfulPractices },
+  { id: 'online-safety', icon: 'lock', tone: 'tertiary', minutes: 4, title: { en: 'Online safety', am: 'የበይነመረብ ደህንነት' }, lesson: onlineSafety },
+  { id: 'supporting-others', icon: 'volunteer_activism', tone: 'primary', minutes: 4, title: { en: 'Supporting others', am: 'ሌሎችን መርዳት' }, lesson: supportingOthers },
+  { id: 'men-and-boys', icon: 'groups', tone: 'tertiary', minutes: 5, title: { en: 'For men and boys', am: 'ለወንዶችና ልጆች' }, lesson: menAndBoys },
 ];
 
 export const FEATURED_TOPIC = 'healthy-relationships';
@@ -133,8 +84,8 @@ export const MYTHS: { myth: Bilingual; fact: Bilingual; source: Bilingual }[] = 
   {
     myth: { en: '"Online harassment is harmless because it only happens on a screen."', am: '"በበይነመረብ ላይ የሚደርስ ትንኮሳ ጉዳት የለውም።"' },
     fact: {
-      en: 'Sharing private photos or threatening someone online causes real harm and is a punishable offense under Ethiopian law.',
-      am: 'የግል ፎቶዎችን ያለ ፈቃድ ማጋራት ወይም ማስፈራራት በኢትዮጵያ ህግ የሚያስቀጣ ተግባር ነው።',
+      en: 'Sharing private photos or threatening someone online causes real harm. Whether a particular act is illegal depends on the circumstances; a qualified local legal service can explain available options.',
+      am: 'የግል ፎቶዎችን ያለ ፈቃድ ማጋራት ወይም ማስፈራራት እውነተኛ ጉዳት ያደርሳል። አንድ ተግባር ሕገወጥ መሆኑ በሁኔታው ላይ ይመሰረታል፤ ብቁ የአካባቢ የሕግ አገልግሎት ያሉ አማራጮችን ሊያብራራ ይችላል።',
     },
     source: { en: 'Source: Ethiopian Computer Crime Proclamation', am: 'ምንጭ፡ የኢትዮጵያ የኮምፒውተር ወንጀል አዋጅ' },
   },
