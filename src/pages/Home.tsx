@@ -27,6 +27,8 @@ const copy = {
     scenarioDesc: 'Practice real-life stories with zero judgment',
     friendTitle: 'Help a friend',
     friendDesc: 'How to listen safely and share trusted support',
+    firstRunHistory: 'Quick Exit replaces the current browser-history entry; it cannot erase earlier history or information already sent to a service.',
+    firstRunPrivateTab: 'Tip: Use a private tab for extra privacy. It may reduce what is saved in this browser on this device, but it does not hide activity from websites, network providers, or anyone monitoring the device.',
     title: 'Home',
   },
   am: {
@@ -49,6 +51,8 @@ const copy = {
     scenarioDesc: 'ያለ ፍርድ እውነተኛ ታሪኮችን ይለማመዱ',
     friendTitle: 'ጓደኛን ይርዱ',
     friendDesc: 'በደህንነት እንዴት ማዳመጥ እና እገዛ ማካፈል እንደሚቻል',
+    firstRunHistory: 'Quick Exit የአሁኑን የአሳሽ ታሪክ ግቤት ይተካል፤ ከዚያ በፊት የተመዘገቡ ገጾችን ወይም ወደ አገልግሎት የተላከ መረጃን ማጥፋት አይችልም።',
+    firstRunPrivateTab: 'ምክር፦ ለተጨማሪ ግላዊነት የግል (private) ትር ይጠቀሙ። በዚህ መሳሪያ ላይ በአሳሹ የሚቀመጠውን እንቅስቃሴ ሊቀንስ ይችላል፤ ነገር ግን ከድረ-ገጾች፣ ከኢንተርኔት አቅራቢዎች ወይም መሳሪያውን ከሚቆጣጠር ሰው እንቅስቃሴን አይሰውርም።',
     title: 'መነሻ',
   },
 };
@@ -59,6 +63,7 @@ export function Home() {
   const { state, update } = useStore();
   usePageTitle(c.title);
   // First visit on this device: cards arrive one after another, just this once.
+  const [firstVisit] = useState(() => !state.homeIntroSeen);
   const [intro] = useState(() => !state.homeIntroSeen && window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
   useEffect(() => {
     if (!state.homeIntroSeen) update({ homeIntroSeen: true });
@@ -99,6 +104,13 @@ export function Home() {
         <div {...stagger(0)}>
           <PageHeader title={returning ? c.greeting : c.greetingNew} lead={c.subtitle} />
         </div>
+
+        {firstVisit && (
+          <aside className="mb-lg rounded-md border border-outline-variant bg-surface-container-low p-md text-body-sm text-on-surface-variant">
+            <p>{c.firstRunHistory}</p>
+            <p className="mt-sm">{c.firstRunPrivateTab}</p>
+          </aside>
+        )}
 
         <div className="grid gap-lg lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-xl">
           <div className="flex flex-col gap-lg">
