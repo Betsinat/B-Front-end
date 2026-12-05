@@ -22,6 +22,9 @@ const copy = {
     pause: (t: string) => `Pause audio for ${t}`,
     noVoice: 'Audio is not available in this language on this device',
     page: 'Learn',
+    communityTitle: 'Community Learning Kit',
+communityDesc: 'Discussion guides for schools, women’s groups, and health workers.',
+communityExplore: 'Explore guides',
   },
   am: {
     strip: 'ርዕሶችና የድምጽ መመሪያዎች',
@@ -38,6 +41,9 @@ const copy = {
     pause: (t: string) => `${t} ድምጽ ያቁሙ`,
     noVoice: 'በዚህ መሳሪያ ላይ በዚህ ቋንቋ ድምጽ የለም',
     page: 'ተማር',
+    communityTitle: 'የማህበረሰብ የመማሪያ መመሪያ',
+communityDesc: 'ለትምህርት ቤቶች፣ ለሴቶች ቡድኖች እና ለጤና ባለሙያዎች የውይይት መመሪያዎች።',
+communityExplore: 'መመሪያዎችን ይመልከቱ',
   },
 };
 
@@ -121,7 +127,29 @@ export function Learn() {
               </Link>
             </div>
           </article>
+          <article className="flex flex-col gap-md rounded-lg border border-outline-variant bg-surface-container-lowest p-lg sm:flex-row sm:items-center sm:justify-between">
+  <div className="flex items-center gap-md">
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-secondary-container text-on-secondary-container">
+      <Icon name="groups" size={24} />
+    </div>
+    <div className="flex flex-col gap-xs">
+      <h2 className="text-title-md text-on-surface">
+        {c.communityTitle}
+      </h2>
+      <p className="text-body-sm text-on-surface-variant">
+        {c.communityDesc}
+      </p>
+    </div>
+  </div>
 
+  <Link
+    to="/community"
+    className="pressable inline-flex min-h-[44px] shrink-0 items-center justify-center gap-xs rounded-md bg-secondary-container px-lg py-sm text-label-lg text-on-secondary-container"
+  >
+    {c.communityExplore}
+    <Icon name="arrow_forward" size={18} />
+  </Link>
+</article>
           <section aria-labelledby="all-topics" className="flex flex-col gap-md">
             <h2 id="all-topics" className="text-title-md text-on-surface">{c.allTopics}</h2>
             <ul className="grid gap-sm lg:grid-cols-2 lg:gap-md">
